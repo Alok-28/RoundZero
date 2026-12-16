@@ -26,6 +26,17 @@ class SourceView(BaseModel):
     url: str
 
 
+class CodingSummary(BaseModel):
+    problem_title: str
+    language: str
+    code: str
+    passed: int
+    total: int
+    hints_used: int
+    optimal_time: str | None
+    optimal_space: str | None
+
+
 class QuestionReport(BaseModel):
     turn_id: UUID
     sequence: int
@@ -40,6 +51,7 @@ class QuestionReport(BaseModel):
     suggested_answer: str
     sources: list[SourceView]
     uncertainty: str | None
+    coding: CodingSummary | None = None
 
 
 class ReportView(BaseModel):

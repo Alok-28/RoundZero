@@ -7,7 +7,14 @@ type QuestionReport = {
   scores: Record<string, number | null>; evidence_quotes: string[]; strengths: string[]
   missing_concepts: string[]; feedback: string; suggested_answer: string
   sources: Source[]; uncertainty: string | null
+  coding?: CodingSummary | null
 }
+type CodingSummary = {
+  problem_title: string; language: string; code: string; passed: number; total: number
+  hints_used: number; optimal_time: string | null; optimal_space: string | null
+}
+const SCORE_LABELS: Record<string, string> = { code_quality: 'code quality', star: 'STAR structure' }
+const scoreLabel = (name: string) => SCORE_LABELS[name] ?? name
 const PENDING_CHECK_MS = 2_000
 const MAX_PENDING_CHECKS = 90
 
@@ -85,14 +92,20 @@ export default function ReportPanel({ sessionId, token }: { sessionId: string; t
       <small>Coaching estimates only. This is not a hiring decision.</small>
       <button type="button" onClick={() => void downloadPdf()} disabled={busy}>Download PDF</button>
       {report.questions.map(item => <article className="report-question" key={item.turn_id}>
-        <h3>Question {item.sequence}: {item.question}</h3>
+        <h3>{item.coding ? `Problem ${item.sequence}: ${item.coding.problem_title}` : `Question ${item.sequence}: ${item.question}`}</h3>
         <p>{item.score === null ? 'Insufficient evidence' : `Score: ${item.score.toFixed(1)} / 100`}</p>
-        <div className="rubric-grid">{Object.entries(item.scores).map(([name, score]) => <span key={name}>{name}: {score === null ? 'unassessed' : `${score}/5`}</span>)}</div>
+        <div className="rubric-grid">{Object.entries(item.scores).map(([name, score]) => <span key={name}>{scoreLabel(name)}: {score === null ? 'unassessed' : `${score}/5`}</span>)}</div>
+        {item.coding && <div className="report-code">
+          <p><strong>Tests:</strong> {item.coding.passed} of {item.coding.total} passed (run in your browser) · {item.coding.language === 'python' ? 'Python' : 'JavaScript'}
+            {item.coding.hints_used > 0 && ` · ${item.coding.hints_used} hint${item.coding.hints_used > 1 ? 's' : ''} used`}
+            {item.coding.optimal_time && ` · optimal: ${item.coding.optimal_time} time, ${item.coding.optimal_space} space`}</p>
+          <details><summary>Your code</summary><pre><code>{item.coding.code}</code></pre></details>
+        </div>}
         <p>{item.feedback}</p>
         {item.evidence_quotes.length > 0 && <p><strong>Evidence from your answer:</strong> {item.evidence_quotes.join('; ')}</p>}
         {item.strengths.length > 0 && <p><strong>Strengths:</strong> {item.strengths.join('; ')}</p>}
         {item.missing_concepts.length > 0 && <p><strong>Study next:</strong> {item.missing_concepts.join('; ')}</p>}
-        <p><strong>Suggested answer:</strong> {item.suggested_answer}</p>
+        <p><strong>{item.coding ? 'Optimal approach:' : 'Suggested answer:'}</strong> {item.suggested_answer}</p>
         {item.uncertainty && <p><strong>Evidence limit:</strong> {item.uncertainty}</p>}
         {item.sources.length > 0 && <div><strong>Sources:</strong> {item.sources.map(source => <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>)}</div>}
       </article>)}

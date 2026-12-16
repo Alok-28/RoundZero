@@ -3,7 +3,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from app.core.auth import current_user_id
+from app.schemas.coding import CodingSubmit
 from app.schemas.interview import InterviewCreate, InterviewList, InterviewView, TurnSubmit
+from app.services.coding import submit_coding
 from app.services.interviews import (
     create_interview,
     delete_interview,
@@ -54,3 +56,8 @@ def finish(session_id: UUID, user_id: UUID = Depends(current_user_id)) -> Interv
 @router.delete("/{session_id}", status_code=204)
 def delete(session_id: UUID, user_id: UUID = Depends(current_user_id)) -> None:
     delete_interview(session_id, user_id)
+
+
+@router.post("/{session_id}/coding-submissions", response_model=InterviewView)
+def submit_code(session_id: UUID, payload: CodingSubmit, user_id: UUID = Depends(current_user_id)) -> InterviewView:
+    return submit_coding(session_id, user_id, payload)

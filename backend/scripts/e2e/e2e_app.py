@@ -36,7 +36,7 @@ from app.schemas.question import Question, QuestionRequest  # noqa: E402
 from app.schemas.report import EvaluationOutput  # noqa: E402
 from app.services import interviews as interview_service  # noqa: E402
 from app.services import reports as report_service  # noqa: E402
-from app.services.evaluation import EvaluatedAnswer  # noqa: E402
+from app.services.evaluation import EvaluatedAnswer, coding_score  # noqa: E402
 from app.services.questions import QuestionResult  # noqa: E402
 
 QUESTIONS = [
@@ -73,7 +73,19 @@ def mock_evaluate(mode: str, question: str, answer: str, expected_concepts: list
     return EvaluatedAnswer(output, MOCK_MODEL, 76.7, {"accuracy": None, "relevance": 4, "completeness": 3, "clarity": 4})
 
 
+def mock_evaluate_coding(problem, submission: dict, answer: str, allow_cloud: bool) -> EvaluatedAnswer:
+    results = submission["results"]
+    scores: dict[str, int | None] = {"correctness": round(results["passed"] / results["total"] * 5), "efficiency": 4, "code_quality": 4, "communication": 4}
+    output = EvaluationOutput(
+        accuracy=None, relevance=None, completeness=None, clarity=None, star=None, specificity=None,
+        feedback=f"{results['passed']} of {results['total']} tests passed. Mocked code review for end-to-end tests.",
+        suggested_answer=f"Aim for {problem.complexity.time} time.", uncertainty="Mocked code reviewer for end-to-end tests.",
+    )
+    return EvaluatedAnswer(output, MOCK_MODEL, coding_score(scores, results["passed"] / results["total"], submission.get("hints_used", 0)), scores)
+
+
 app.dependency_overrides[current_user_id] = e2e_user
 interview_service.generate_question = mock_generate  # type: ignore[assignment]
 report_service.evaluate_answer = mock_evaluate  # type: ignore[assignment]
+report_service.evaluate_coding = mock_evaluate_coding  # type: ignore[assignment]
 report_service.retrieve = lambda *args, **kwargs: []  # type: ignore[assignment]

@@ -8,10 +8,11 @@ from uuid import UUID, uuid4
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from app.coding.bank import get_problem
 from app.core.db import get_engine
 from app.rag.knowledge import retrieve
-from app.schemas.report import QuestionReport, ReportView, SourceView
-from app.services.evaluation import RUBRIC_VERSION, evaluate_answer, source_ids
+from app.schemas.report import CodingSummary, QuestionReport, ReportView, SourceView
+from app.services.evaluation import RUBRIC_VERSION, evaluate_answer, evaluate_coding, source_ids
 from app.services.interviews import _owned_session
 from app.services.progress import sync_session_progress
 
@@ -31,6 +32,18 @@ def _topic_for_retrieval(topic: str, question: str) -> str | None:
     return None
 
 
+def _coding_summary(problem_id: str | None, submission: dict | None) -> CodingSummary | None:
+    if not problem_id or not submission:
+        return None
+    problem = get_problem(problem_id)
+    return CodingSummary(
+        problem_title=problem.title if problem else problem_id, language=submission["language"], code=submission["code"],
+        passed=submission["results"]["passed"], total=submission["results"]["total"],
+        hints_used=submission.get("hints_used", 0),
+        optimal_time=problem.complexity.time if problem else None, optimal_space=problem.complexity.space if problem else None,
+    )
+
+
 def _read_report(db, session_id: UUID) -> ReportView:
     row = db.execute(
         text("SELECT overall_score,summary,status FROM interview_reports WHERE session_id=:id"),
@@ -40,7 +53,7 @@ def _read_report(db, session_id: UUID) -> ReportView:
     questions = []
     if row["status"] == "ready":
         evaluations = db.execute(
-            text("""SELECT t.id AS turn_id,t.sequence,t.question,t.topic,e.scores,e.evidence,
+            text("""SELECT t.id AS turn_id,t.sequence,t.question,t.topic,t.problem_id,t.submission,e.scores,e.evidence,
                 e.feedback,e.strengths,e.missing_concepts,e.suggested_answer,e.source_ids
                 FROM evaluations e JOIN interview_turns t ON t.id=e.turn_id
                 WHERE t.session_id=:id ORDER BY t.sequence"""),
@@ -61,6 +74,7 @@ def _read_report(db, session_id: UUID) -> ReportView:
                 suggested_answer=item["suggested_answer"],
                 sources=[sources[UUID(source_id)] for source_id in item["source_ids"] if UUID(source_id) in sources],
                 uncertainty=item["evidence"].get("uncertainty"),
+                coding=_coding_summary(item["problem_id"], item["submission"]),
             ))
     return ReportView(session_id=session_id, status=row["status"], overall_score=row["overall_score"],
                       sample_count=summary.get("sample_count", 0), summary=summary.get("text", ""), questions=questions)
@@ -91,15 +105,20 @@ def get_report(session_id: UUID, user_id: UUID, retry: bool = False) -> ReportVi
             db.execute(text("""INSERT INTO interview_reports(id,session_id,summary,status,processing_started_at)
                 VALUES (:id,:session_id,'{}'::jsonb,'pending',now())"""), {"id": uuid4(), "session_id": session_id})
         turns = db.execute(
-            text("SELECT id,question,answer,topic,expected_concepts FROM interview_turns WHERE session_id=:id AND answer IS NOT NULL ORDER BY sequence"),
+            text("""SELECT id,question,answer,topic,expected_concepts,problem_id,submission FROM interview_turns
+                WHERE session_id=:id AND answer IS NOT NULL ORDER BY sequence"""),
             {"id": session_id},
         ).mappings().all()
         mode = session["mode"]
         allow_cloud = session["allow_cloud_processing"]
 
     try:
-        results = []
+        results: list[tuple[Any, list, Any]] = []
         for turn in turns:
+            problem = get_problem(turn["problem_id"]) if turn["problem_id"] else None
+            if problem is not None and turn["submission"]:
+                results.append((turn, [], evaluate_coding(problem, turn["submission"], turn["answer"], allow_cloud)))
+                continue
             topic = _topic_for_retrieval(turn["topic"], turn["question"]) if mode == "technical" else None
             sources = retrieve(f"{turn['question']} {' '.join(turn['expected_concepts'])}"[:2000], topic) if topic else []
             evaluated = evaluate_answer(mode, turn["question"], turn["answer"], turn["expected_concepts"], sources, allow_cloud)

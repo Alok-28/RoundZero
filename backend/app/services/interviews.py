@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from app.coding.bank import get_problem
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.schemas.interview import InterviewCreate, InterviewList, InterviewView, TurnSubmit
@@ -19,6 +20,7 @@ PROCESSING_TIMEOUT = timedelta(minutes=3)
 # Marks a 503 as capacity backpressure that clients may retry; other 503s are real failures.
 BUSY_HEADERS = {"Retry-After": "2"}
 BUDGETS = {300: 3, 900: 8, 1800: 15}
+CODING_BUDGETS = {300: 1, 900: 1, 1800: 2}
 
 
 def _not_found() -> HTTPException:
@@ -51,10 +53,16 @@ def _recover_stale(db: Connection, row) -> None:
 def _view(db: Connection, session_id: UUID, user_id: UUID) -> InterviewView:
     row = _owned_session(db, session_id, user_id)
     turns = db.execute(
-        text("SELECT id,sequence,question,answer,topic,difficulty,asked_at,answered_at FROM interview_turns WHERE session_id=:id ORDER BY sequence"),
+        text("""SELECT id,sequence,question,answer,topic,difficulty,asked_at,answered_at,problem_id,submission
+            FROM interview_turns WHERE session_id=:id ORDER BY sequence"""),
         {"id": session_id},
     ).mappings().all()
-    return InterviewView.model_validate({**dict(row), "turns": [dict(turn) for turn in turns]})
+    views = []
+    for turn in turns:
+        item = {key: value for key, value in dict(turn).items() if key != "problem_id"}
+        item["problem"] = get_problem(turn["problem_id"]) if turn["problem_id"] else None
+        views.append(item)
+    return InterviewView.model_validate({**dict(row), "turns": views})
 
 
 def get_interview(session_id: UUID, user_id: UUID) -> InterviewView:
@@ -117,7 +125,8 @@ def create_interview(payload: InterviewCreate, user_id: UUID) -> InterviewView:
             text("""INSERT INTO interview_sessions
                 (id,user_id,resume_id,jd_id,mode,role,difficulty,duration_seconds,question_budget,allow_cloud_processing)
                 VALUES (:id,:user_id,:resume_id,:jd_id,:mode,:role,:difficulty,:duration_seconds,:question_budget,:allow_cloud_processing)"""),
-            {"id": session_id, "user_id": user_id, "question_budget": BUDGETS[payload.duration_seconds], **payload.model_dump()},
+            {"id": session_id, "user_id": user_id, **payload.model_dump(),
+             "question_budget": (CODING_BUDGETS if payload.mode == "coding" else BUDGETS)[payload.duration_seconds]},
         )
         db.execute(
             text("INSERT INTO workflow_checkpoints (session_id,state,version) VALUES (:id,CAST(:state AS JSONB),0)"),
@@ -172,6 +181,10 @@ def start_interview(session_id: UUID, user_id: UUID) -> InterviewView:
         if row["status"] == "processing":
             raise HTTPException(status_code=409, detail="Interview is processing")
         checkpoint = _checkpoint(db, session_id)
+        if row["mode"] == "coding":
+            from app.services.coding import start_coding  # local import: coding imports this module
+
+            return start_coding(db, row, user_id, checkpoint)
         db.execute(
             text("UPDATE interview_sessions SET status='processing',processing_token=:token,processing_started_at=now() WHERE id=:id"),
             {"id": session_id, "token": token},
@@ -228,6 +241,8 @@ def submit_turn(session_id: UUID, user_id: UUID, payload: TurnSubmit) -> Intervi
             return _view(db, session_id, user_id)
         if row["status"] != "active":
             raise HTTPException(status_code=409, detail="Interview is not ready for an answer")
+        if row["mode"] == "coding":
+            raise HTTPException(status_code=409, detail="Submit code to the coding submission endpoint")
         if row["version"] != payload.expected_version:
             raise HTTPException(status_code=409, detail="Stale interview version; reload session")
         turn = db.execute(

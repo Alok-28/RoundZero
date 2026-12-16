@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, PhoneOff, RotateCw, Send, Trash2 } from 'lucide-react'
 import VoiceRecorder from './VoiceRecorder'
 import QuestionAudioPlayer from './QuestionAudioPlayer'
 import ReportPanel from './ReportPanel'
 import { ApiError, apiRequest } from '../services/api'
 import { LOCAL_CONFIG, useServerConfig } from '../services/serverConfig'
+import type { Problem } from '../coding/types'
+import type { CodingPayload } from '../coding/CodingRoom'
+
+// The editor, Python runtime and runner only load when a coding round is open.
+const CodingRoom = lazy(() => import('../coding/CodingRoom'))
 
 type Turn = {
   id: string
@@ -13,6 +18,7 @@ type Turn = {
   answer: string | null
   topic: string
   difficulty: string
+  problem?: Problem | null
 }
 
 type Interview = {
@@ -24,6 +30,7 @@ type Interview = {
   version: number
   started_at: string | null
   duration_seconds: number
+  question_budget?: number
   turns: Turn[]
 }
 
@@ -114,7 +121,7 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
     const started = await apiRequest<Interview>(`/interviews/${created.id}/start`, token, { method: 'POST' })
     setSession(started)
     await refreshHistory()
-  }, 'Preparing your first question with the local model. This can take a minute on the first run…') }
+  }, mode === 'coding' ? 'Picking a problem for your profile…' : 'Preparing your first question with the local model. This can take a minute on the first run…') }
 
   function open(id: string) { void perform(async () => {
     const loaded = await apiRequest<Interview>(`/interviews/${id}`, token)
@@ -153,6 +160,23 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
       } else throw error
     }
   }, 'Saving your answer and preparing the next question…') }
+
+  async function submitCode(payload: CodingPayload) { if (!session) return; await perform(async () => {
+    pendingTurnId.current ??= crypto.randomUUID()
+    try {
+      const updated = await apiRequest<Interview>(`/interviews/${session.id}/coding-submissions`, token, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_turn_id: pendingTurnId.current, expected_version: session.version, ...payload }),
+      })
+      setSession(updated); pendingTurnId.current = null
+      await refreshHistory()
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setSession(await apiRequest<Interview>(`/interviews/${session.id}`, token))
+        setMessage('Session changed. Your code is saved in this browser; review it before submitting again.')
+      } else throw error
+    }
+  }, 'Saving your solution…') }
 
   function finish() { if (!session) return; void perform(async () => {
     setSession(await apiRequest<Interview>(`/interviews/${session.id}/finish`, token, { method: 'POST' }))
@@ -203,11 +227,13 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
       <div className="card form"><h2>New session</h2>
         <label>Target role<input value={role} onChange={event => setRole(event.target.value)} placeholder="Backend developer" /></label>
         <div className="field-row">
-          <label>Mode<select value={mode} onChange={event => setMode(event.target.value)}><option value="technical">Technical</option><option value="hr">HR</option><option value="resume">Resume</option></select></label>
+          <label>Mode<select value={mode} onChange={event => setMode(event.target.value)}><option value="technical">Technical</option><option value="hr">HR</option><option value="resume">Resume</option><option value="coding">Coding (DSA)</option></select></label>
           <label>Difficulty<select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="adaptive">Adaptive</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
         </div>
         <div className="field-row">
-          <label>Target length<select value={duration} onChange={event => setDuration(Number(event.target.value))}><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={1800}>30 minutes</option></select></label>
+          <label>Target length<select value={duration} onChange={event => setDuration(Number(event.target.value))}>{mode === 'coding'
+            ? <><option value={300}>5 minutes · 1 problem</option><option value={900}>15 minutes · 1 problem</option><option value={1800}>30 minutes · 2 problems</option></>
+            : <><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={1800}>30 minutes</option></>}</select></label>
           <label>Resume context<select value={resumeId} onChange={event => setResumeId(event.target.value)}><option value="">None — general questions</option>{resumes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         </div>
         <label>Job description<select value={jobId} onChange={event => setJobId(event.target.value)}><option value="">None</option>{jobs.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
@@ -223,7 +249,17 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
       </div>
     </div>}
 
-    {session && <>
+    {session?.mode === 'coding' && session.status === 'active' && current?.problem && <Suspense fallback={<p role="status" className="notice">Opening the code editor…</p>}>
+      <CodingRoom key={current.id} turnId={current.id} sequence={current.sequence} budget={session.question_budget ?? 1}
+        problem={current.problem} busy={busy} online={online} timeLabel={timeLabel} timeUp={remaining === 0}
+        onSubmit={submitCode} onFinish={finish} />
+      <div className="room-foot">
+        <div className="room-foot-left"><button type="button" onClick={() => open(session.id)} disabled={busy || !online}><RotateCw aria-hidden="true" />Reload session</button></div>
+        <button type="button" className="danger-button" onClick={remove} disabled={busy || !online}><Trash2 aria-hidden="true" />Delete this interview and report</button>
+      </div>
+    </Suspense>}
+
+    {session && !(session.mode === 'coding' && session.status === 'active' && current?.problem) && <>
       <div className="room">
         <section className="room-stage" aria-label="Interviewer">
           <div className="room-top">

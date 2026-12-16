@@ -43,3 +43,4 @@ frontend/playwright-report/
 
 # Files saved by the Claude app
 Claude outputs/
+frontend/public/pyodide/

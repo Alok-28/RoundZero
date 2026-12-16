@@ -26,6 +26,7 @@ Screenshots use sample data.
 |---|---|
 | Dashboard (`/dashboard`) | Interview count, coaching average, recent sessions and a suggested next step, all from your real data. |
 | Practice (`/interviews/new`, `/interviews/:id`) | Choose role, mode, difficulty, length and optional resume and job context. Answer by typing or push-to-talk, correct the transcript, play questions aloud, and resume any session later. |
+| Coding round (Practice → Mode: Coding) | Solve 1–2 DSA problems in Python or JavaScript in a browser editor: explain your approach, run the examples, submit against hidden tests, use up to three hints, then answer a complexity follow-up. Problems are picked from your role, resume, job description and weak topics. |
 | Resume & job (`/resumes`) | Upload a text PDF, review and correct the extracted skills, save job descriptions, delete context with or without linked interviews. |
 | Report (`/reports/:id`) | Per-question rubric scores, evidence quotes, gaps, suggested answers, sources and PDF download. |
 | Progress & coach (`/coach`) | Skill history, recurring gaps and a study plan. |
@@ -126,7 +127,7 @@ CI runs these checks without external model credentials. Health readiness requir
 
 ## Privacy and limitations
 
-Only the public Supabase URL and anon key may be put in `VITE_` frontend variables. Never put database passwords or service-role keys there. Do not commit `.env`, resumes, transcripts, or model weights. The local Compose credentials are for a private development machine only. Benchmark results in `docs/benchmarks` are single observed runs, not capacity guarantees. A full human sign-in journey still needs an account with a confirmed email.
+Only the public Supabase URL and anon key may be put in `VITE_` frontend variables. Never put database passwords or service-role keys there. Do not commit `.env`, resumes, transcripts, or model weights. The local Compose credentials are for a private development machine only. Benchmark results in `docs/benchmarks` are single observed runs, not capacity guarantees. A full human sign-in journey still needs an account with a confirmed email. Coding-round code runs only in your browser (Pyodide for Python, a Web Worker for JavaScript), never on the server; test results are therefore self-reported practice results, and hidden tests are hidden in the interface only.
 
 ## Verification
 

@@ -32,3 +32,11 @@ Day-by-day record of checks that were actually run, moved unchanged from the REA
 - New design system (Geist UI font, forest/olive/tan palette), sidebar app shell, call-style interview room, new landing page.
 - Vendored React Bits components (BlurText, ShinyText, CountUp, SpotlightCard, DotGrid) under `frontend/src/components/reactbits/` with their licence.
 - Ran: `tsc -b`, `eslint src`, `vitest run` (24 passed), `vite build`, backend pytest (50 passed, 6 skipped, 80.69% coverage), `ruff check`, Playwright end-to-end journey (1 passed, real Chromium + Postgres), axe-core WCAG 2.1 AA on landing, sign in, dashboard (filled + empty) and interview room in light and dark (0 violations).
+
+## Coding round (2026-12-16)
+
+- Problem bank: 36 problems; every test of every problem verified against a reference solution (`tests/test_coding.py`, 44 tests), and the JSON is checked for drift from the specs.
+- Backend: `pytest` 95 passed, 6 skipped, 83.4% coverage (includes `tests/test_coding_integration.py` on PostgreSQL: adaptive step-up, no repeats, result validation, ownership, report and progress). `ruff` and `mypy` clean.
+- Frontend: 42 Vitest tests (JavaScript harness against bank problems incl. trees, linked lists, unordered and float results; coding room flow with a mocked runner). `tsc`, `eslint`, `vite build` clean; the editor and runner load as a separate chunk.
+- Playwright in real Chromium: Python on Pyodide solves a bank problem, an infinite loop is stopped by the time limit, JavaScript runs on the second problem, and the report shows both (2 e2e journeys passed).
+- axe-core: coding room in light and dark, results and console tabs: 0 violations.

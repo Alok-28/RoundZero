@@ -1,0 +1,4548 @@
+[
+ {
+  "id": "pair-to-target",
+  "title": "Pair to target",
+  "topic": "Arrays & hashing",
+  "difficulty": "easy",
+  "function": "pair_to_target",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "target",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[]",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "arrays",
+   "hashing",
+   "hash map",
+   "python",
+   "javascript",
+   "backend",
+   "data"
+  ],
+  "statement": "Given a list of integers and a target, return the indices of the two numbers that add up to the target, smaller index first. Exactly one pair works, and you may not use the same element twice.",
+  "constraints": [
+   "2 ≤ len(nums) ≤ 10^4",
+   "Exactly one valid pair exists"
+  ],
+  "hints": [
+   "A brute-force check of every pair works but is O(n²). What could you remember as you scan?",
+   "For each number, the partner you need is target − number.",
+   "Store each value's index in a hash map; before inserting, check whether its partner is already there."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      7,
+      11,
+      15
+     ],
+     9
+    ],
+    "expected": [
+     0,
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      3,
+      2,
+      4
+     ],
+     6
+    ],
+    "expected": [
+     1,
+     2
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      3,
+      3
+     ],
+     6
+    ],
+    "expected": [
+     0,
+     1
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -4,
+      8,
+      1,
+      10
+     ],
+     6
+    ],
+    "expected": [
+     0,
+     3
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      0,
+      5,
+      9,
+      -5
+     ],
+     0
+    ],
+    "expected": [
+     1,
+     3
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     19
+    ],
+    "expected": [
+     8,
+     9
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      100,
+      -100,
+      50,
+      25
+     ],
+     75
+    ],
+    "expected": [
+     2,
+     3
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "balanced-brackets",
+  "title": "Balanced brackets",
+  "topic": "Stacks",
+  "difficulty": "easy",
+  "function": "balanced_brackets",
+  "params": [
+   {
+    "name": "s",
+    "type": "string",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "bool",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "stack",
+   "strings",
+   "parsing",
+   "compiler",
+   "frontend",
+   "backend"
+  ],
+  "statement": "A string contains only the characters ( ) [ ] { }. Return true if every opening bracket is closed by the same type of bracket in the correct order, otherwise false.",
+  "constraints": [
+   "0 ≤ len(s) ≤ 10^4"
+  ],
+  "hints": [
+   "The most recent unclosed bracket must be the first one closed.",
+   "That 'last in, first out' behaviour is a stack.",
+   "Push openers; on a closer, pop and check it matches. The stack must be empty at the end."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     "()[]{}"
+    ],
+    "expected": true,
+    "hidden": false
+   },
+   {
+    "args": [
+     "(]"
+    ],
+    "expected": false,
+    "hidden": false
+   },
+   {
+    "args": [
+     "{[()]}"
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     "(("
+    ],
+    "expected": false,
+    "hidden": true
+   },
+   {
+    "args": [
+     "([)]"
+    ],
+    "expected": false,
+    "hidden": true
+   },
+   {
+    "args": [
+     "{}{}((()))[]"
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     "]"
+    ],
+    "expected": false,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "merge-sorted-lists",
+  "title": "Merge two sorted lists",
+  "topic": "Linked lists",
+  "difficulty": "easy",
+  "function": "merge_sorted_lists",
+  "params": [
+   {
+    "name": "first",
+    "type": "ListNode",
+    "kind": "linked_list"
+   },
+   {
+    "name": "second",
+    "type": "ListNode",
+    "kind": "linked_list"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "ListNode",
+   "kind": "linked_list"
+  },
+  "compare": "exact",
+  "tags": [
+   "linked list",
+   "pointers",
+   "merge",
+   "backend"
+  ],
+  "statement": "You are given the heads of two linked lists, each sorted in non-decreasing order. Splice their nodes together into one sorted list and return its head.",
+  "constraints": [
+   "0 ≤ list length ≤ 50",
+   "Values are between −100 and 100"
+  ],
+  "hints": [
+   "Compare the two front nodes; the smaller one comes next.",
+   "A dummy head node avoids special cases for the first node.",
+   "When one list runs out, attach the rest of the other list directly."
+  ],
+  "complexity": {
+   "time": "O(n + m)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      3,
+      4
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     4
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [],
+     []
+    ],
+    "expected": [],
+    "hidden": false
+   },
+   {
+    "args": [
+     [],
+     [
+      0
+     ]
+    ],
+    "expected": [
+     0
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -3,
+      0,
+      7
+     ],
+     [
+      -1,
+      8
+     ]
+    ],
+    "expected": [
+     -3,
+     -1,
+     0,
+     7,
+     8
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "best-trade-profit",
+  "title": "Best single trade",
+  "topic": "Sliding window",
+  "difficulty": "easy",
+  "function": "best_trade_profit",
+  "params": [
+   {
+    "name": "prices",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "arrays",
+   "greedy",
+   "finance",
+   "data",
+   "analytics"
+  ],
+  "statement": "prices[i] is a stock's price on day i. Choose one day to buy and a later day to sell. Return the largest profit you can make, or 0 if no profitable trade exists.",
+  "constraints": [
+   "1 ≤ len(prices) ≤ 10^5",
+   "0 ≤ prices[i] ≤ 10^4"
+  ],
+  "hints": [
+   "For each selling day, the best buying day is the cheapest day before it.",
+   "Track the minimum price seen so far as you scan.",
+   "Profit for today = price − minimum so far; keep the best."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      7,
+      1,
+      5,
+      3,
+      6,
+      4
+     ]
+    ],
+    "expected": 5,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      7,
+      6,
+      4,
+      3,
+      1
+     ]
+    ],
+    "expected": 0,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      2,
+      4,
+      1
+     ]
+    ],
+    "expected": 2,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      3,
+      3,
+      3
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    "expected": 5,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      9,
+      2,
+      8,
+      1,
+      7
+     ]
+    ],
+    "expected": 6,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "clean-palindrome",
+  "title": "Palindrome after cleaning",
+  "topic": "Two pointers",
+  "difficulty": "easy",
+  "function": "is_clean_palindrome",
+  "params": [
+   {
+    "name": "s",
+    "type": "string",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "bool",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "strings",
+   "two pointers",
+   "frontend",
+   "text processing"
+  ],
+  "statement": "Ignoring case and every character that is not a letter or digit, does the string read the same forwards and backwards? Return true or false.",
+  "constraints": [
+   "0 ≤ len(s) ≤ 2·10^5"
+  ],
+  "hints": [
+   "You could build a cleaned copy, but you can also compare in place.",
+   "Use one pointer from the left and one from the right.",
+   "Skip non-alphanumeric characters on each side, then compare lower-cased characters."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     "Never odd or even"
+    ],
+    "expected": true,
+    "hidden": false
+   },
+   {
+    "args": [
+     "race a car"
+    ],
+    "expected": false,
+    "hidden": false
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     "  "
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     "No 'x' in Nixon"
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     "ab2a"
+    ],
+    "expected": false,
+    "hidden": true
+   },
+   {
+    "args": [
+     "Step on no pets!"
+    ],
+    "expected": true,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "tree-depth",
+  "title": "Depth of a tree",
+  "topic": "Trees",
+  "difficulty": "easy",
+  "function": "tree_depth",
+  "params": [
+   {
+    "name": "root",
+    "type": "TreeNode",
+    "kind": "tree"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "trees",
+   "recursion",
+   "dfs",
+   "backend"
+  ],
+  "statement": "Return the number of nodes on the longest path from the root of a binary tree down to a leaf. An empty tree has depth 0.",
+  "constraints": [
+   "0 ≤ nodes ≤ 10^4"
+  ],
+  "hints": [
+   "The depth of a tree relates to the depths of its two subtrees.",
+   "depth(node) = 1 + the larger of the left and right depths.",
+   "The base case is an empty subtree, with depth 0."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(h)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      9,
+      20,
+      null,
+      null,
+      15,
+      7
+     ]
+    ],
+    "expected": 3,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1,
+      null,
+      2
+     ]
+    ],
+    "expected": 2,
+    "hidden": false
+   },
+   {
+    "args": [
+     []
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      0
+     ]
+    ],
+    "expected": 1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      null,
+      null,
+      5,
+      6
+     ]
+    ],
+    "expected": 4,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      null,
+      3,
+      null,
+      4,
+      null,
+      5
+     ]
+    ],
+    "expected": 5,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "first-unique-char",
+  "title": "First unique character",
+  "topic": "Arrays & hashing",
+  "difficulty": "easy",
+  "function": "first_unique_index",
+  "params": [
+   {
+    "name": "s",
+    "type": "string",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "strings",
+   "hashing",
+   "counting",
+   "data"
+  ],
+  "statement": "Return the index of the first character in the string that appears exactly once. If every character repeats, return −1.",
+  "constraints": [
+   "1 ≤ len(s) ≤ 10^5",
+   "s contains lowercase English letters"
+  ],
+  "hints": [
+   "You need to know each character's total count before deciding.",
+   "Count everything in one pass.",
+   "In a second pass, return the first index whose count is 1."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1) (26 letters)"
+  },
+  "tests": [
+   {
+    "args": [
+     "interview"
+    ],
+    "expected": 1,
+    "hidden": false
+   },
+   {
+    "args": [
+     "aabb"
+    ],
+    "expected": -1,
+    "hidden": false
+   },
+   {
+    "args": [
+     "z"
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     "loveleetcode"
+    ],
+    "expected": 2,
+    "hidden": true
+   },
+   {
+    "args": [
+     "abcabcd"
+    ],
+    "expected": 6,
+    "hidden": true
+   },
+   {
+    "args": [
+     "swiss"
+    ],
+    "expected": 1,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "find-in-sorted",
+  "title": "Find in a sorted list",
+  "topic": "Binary search",
+  "difficulty": "easy",
+  "function": "find_in_sorted",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "target",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "binary search",
+   "arrays",
+   "search"
+  ],
+  "statement": "nums is sorted in ascending order with distinct values. Return the index of target, or −1 if it is not present. Aim for better than a linear scan.",
+  "constraints": [
+   "1 ≤ len(nums) ≤ 10^4"
+  ],
+  "hints": [
+   "Looking at the middle element tells you which half can contain the target.",
+   "Keep low and high bounds and shrink them each step.",
+   "Stop when low passes high; that means the target is absent."
+  ],
+  "complexity": {
+   "time": "O(log n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      -1,
+      0,
+      3,
+      5,
+      9,
+      12
+     ],
+     9
+    ],
+    "expected": 4,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      -1,
+      0,
+      3,
+      5,
+      9,
+      12
+     ],
+     2
+    ],
+    "expected": -1,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      5
+     ],
+     5
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5
+     ],
+     -5
+    ],
+    "expected": -1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13
+     ],
+     1
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13
+     ],
+     13
+    ],
+    "expected": 6,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "reverse-list",
+  "title": "Reverse a linked list",
+  "topic": "Linked lists",
+  "difficulty": "easy",
+  "function": "reverse_list",
+  "params": [
+   {
+    "name": "head",
+    "type": "ListNode",
+    "kind": "linked_list"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "ListNode",
+   "kind": "linked_list"
+  },
+  "compare": "exact",
+  "tags": [
+   "linked list",
+   "pointers",
+   "backend",
+   "systems"
+  ],
+  "statement": "Reverse a singly linked list and return the new head.",
+  "constraints": [
+   "0 ≤ length ≤ 5000"
+  ],
+  "hints": [
+   "Each node's next pointer should point backwards.",
+   "Keep track of the previous node as you walk forward.",
+   "Save next before you overwrite it, then advance."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    "expected": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expected": [
+     2,
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     []
+    ],
+    "expected": [],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      7
+     ]
+    ],
+    "expected": [
+     7
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      3,
+      3,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     3,
+     3
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "missing-number",
+  "title": "Missing number",
+  "topic": "Arrays & hashing",
+  "difficulty": "easy",
+  "function": "missing_number",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "arrays",
+   "math",
+   "bit manipulation",
+   "data"
+  ],
+  "statement": "nums holds n distinct numbers taken from the range 0 to n, so exactly one number in that range is missing. Return it.",
+  "constraints": [
+   "1 ≤ n ≤ 10^4"
+  ],
+  "hints": [
+   "You know exactly which numbers should be there.",
+   "The sum 0 + 1 + … + n has a closed form.",
+   "Expected sum minus actual sum is the missing number (XOR also works)."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      0,
+      1
+     ]
+    ],
+    "expected": 2,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      0,
+      1
+     ]
+    ],
+    "expected": 2,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      9,
+      6,
+      4,
+      2,
+      3,
+      5,
+      7,
+      0,
+      1
+     ]
+    ],
+    "expected": 8,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      0
+     ]
+    ],
+    "expected": 1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "climb-ways",
+  "title": "Ways to climb",
+  "topic": "Dynamic programming",
+  "difficulty": "easy",
+  "function": "climb_ways",
+  "params": [
+   {
+    "name": "n",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "dynamic programming",
+   "recursion",
+   "math"
+  ],
+  "statement": "You climb a staircase of n steps, taking 1 or 2 steps at a time. In how many distinct ways can you reach the top?",
+  "constraints": [
+   "1 ≤ n ≤ 45"
+  ],
+  "hints": [
+   "To reach step n, your last move came from step n−1 or n−2.",
+   "So ways(n) = ways(n−1) + ways(n−2).",
+   "Keep only the last two values instead of a whole table."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     2
+    ],
+    "expected": 2,
+    "hidden": false
+   },
+   {
+    "args": [
+     3
+    ],
+    "expected": 3,
+    "hidden": false
+   },
+   {
+    "args": [
+     1
+    ],
+    "expected": 1,
+    "hidden": true
+   },
+   {
+    "args": [
+     5
+    ],
+    "expected": 8,
+    "hidden": true
+   },
+   {
+    "args": [
+     10
+    ],
+    "expected": 89,
+    "hidden": true
+   },
+   {
+    "args": [
+     30
+    ],
+    "expected": 1346269,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "invert-tree",
+  "title": "Mirror a tree",
+  "topic": "Trees",
+  "difficulty": "easy",
+  "function": "invert_tree",
+  "params": [
+   {
+    "name": "root",
+    "type": "TreeNode",
+    "kind": "tree"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "TreeNode",
+   "kind": "tree"
+  },
+  "compare": "exact",
+  "tags": [
+   "trees",
+   "recursion",
+   "frontend"
+  ],
+  "statement": "Mirror a binary tree by swapping the left and right child of every node, and return the root.",
+  "constraints": [
+   "0 ≤ nodes ≤ 100"
+  ],
+  "hints": [
+   "Mirroring a tree means mirroring both subtrees and swapping them.",
+   "Recursion handles this naturally.",
+   "A queue-based level-by-level swap also works."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(h)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      2,
+      7,
+      1,
+      3,
+      6,
+      9
+     ]
+    ],
+    "expected": [
+     4,
+     7,
+     2,
+     9,
+     6,
+     3,
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      2,
+      1,
+      3
+     ]
+    ],
+    "expected": [
+     2,
+     3,
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     []
+    ],
+    "expected": [],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expected": [
+     1,
+     null,
+     2
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      null,
+      2,
+      null,
+      3
+     ]
+    ],
+    "expected": [
+     1,
+     2,
+     null,
+     3
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "group-anagrams",
+  "title": "Group anagrams",
+  "topic": "Arrays & hashing",
+  "difficulty": "medium",
+  "function": "group_anagrams",
+  "params": [
+   {
+    "name": "words",
+    "type": "string[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "string[][]",
+   "kind": "value"
+  },
+  "compare": "sorted_nested",
+  "tags": [
+   "hashing",
+   "strings",
+   "sorting",
+   "data",
+   "search"
+  ],
+  "statement": "Group the words that are anagrams of each other (same letters, any order). Return the groups in any order; words inside a group may also be in any order.",
+  "constraints": [
+   "1 ≤ len(words) ≤ 10^4",
+   "0 ≤ len(word) ≤ 100, lowercase letters"
+  ],
+  "hints": [
+   "Two words are anagrams when they share a canonical form.",
+   "Sorting a word's letters gives such a form; so does a 26-letter count.",
+   "Map each canonical form to the list of words that produce it."
+  ],
+  "complexity": {
+   "time": "O(n · k log k)",
+   "space": "O(n · k)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      "eat",
+      "tea",
+      "tan",
+      "ate",
+      "nat",
+      "bat"
+     ]
+    ],
+    "expected": [
+     [
+      "eat",
+      "tea",
+      "ate"
+     ],
+     [
+      "tan",
+      "nat"
+     ],
+     [
+      "bat"
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      ""
+     ]
+    ],
+    "expected": [
+     [
+      ""
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      "a"
+     ]
+    ],
+    "expected": [
+     [
+      "a"
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      "listen",
+      "silent",
+      "enlist",
+      "google",
+      "gooegl"
+     ]
+    ],
+    "expected": [
+     [
+      "listen",
+      "silent",
+      "enlist"
+     ],
+     [
+      "google",
+      "gooegl"
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      "abc",
+      "bca",
+      "cab",
+      "xyz",
+      "zyx",
+      "a"
+     ]
+    ],
+    "expected": [
+     [
+      "abc",
+      "bca",
+      "cab"
+     ],
+     [
+      "xyz",
+      "zyx"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "most-frequent",
+  "title": "Most frequent values",
+  "topic": "Heaps",
+  "difficulty": "medium",
+  "function": "most_frequent",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "k",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[]",
+   "kind": "value"
+  },
+  "compare": "sorted",
+  "tags": [
+   "heap",
+   "hashing",
+   "counting",
+   "data",
+   "analytics",
+   "backend"
+  ],
+  "statement": "Return the k values that occur most often in nums, in any order. The answer is guaranteed to be unique.",
+  "constraints": [
+   "1 ≤ len(nums) ≤ 10^5",
+   "1 ≤ k ≤ number of distinct values"
+  ],
+  "hints": [
+   "Start by counting how often each value appears.",
+   "A min-heap of size k keeps the k largest counts in O(n log k).",
+   "Bucket sort by frequency gets you to O(n)."
+  ],
+  "complexity": {
+   "time": "O(n log k)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      1,
+      1,
+      2,
+      2,
+      3
+     ],
+     2
+    ],
+    "expected": [
+     1,
+     2
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     1
+    ],
+    "expected": [
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      4,
+      4,
+      4,
+      5,
+      5,
+      6,
+      6,
+      6,
+      6
+     ],
+     1
+    ],
+    "expected": [
+     6
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9,
+      9,
+      9,
+      1
+     ],
+     3
+    ],
+    "expected": [
+     9,
+     8,
+     7
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -1,
+      -1,
+      2,
+      2,
+      2,
+      3
+     ],
+     2
+    ],
+    "expected": [
+     2,
+     -1
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "longest-unique-run",
+  "title": "Longest run without repeats",
+  "topic": "Sliding window",
+  "difficulty": "medium",
+  "function": "longest_unique_run",
+  "params": [
+   {
+    "name": "s",
+    "type": "string",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "sliding window",
+   "strings",
+   "hashing",
+   "backend"
+  ],
+  "statement": "Return the length of the longest substring of s in which no character repeats.",
+  "constraints": [
+   "0 ≤ len(s) ≤ 5·10^4"
+  ],
+  "hints": [
+   "Grow a window to the right while it has no repeats.",
+   "When a repeat enters, move the left edge past the earlier copy.",
+   "Remember each character's last index to jump the left edge directly."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(min(n, alphabet))"
+  },
+  "tests": [
+   {
+    "args": [
+     "abcabcbb"
+    ],
+    "expected": 3,
+    "hidden": false
+   },
+   {
+    "args": [
+     "bbbbb"
+    ],
+    "expected": 1,
+    "hidden": false
+   },
+   {
+    "args": [
+     "pwwkew"
+    ],
+    "expected": 3,
+    "hidden": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     "dvdf"
+    ],
+    "expected": 3,
+    "hidden": true
+   },
+   {
+    "args": [
+     "abba"
+    ],
+    "expected": 2,
+    "hidden": true
+   },
+   {
+    "args": [
+     "interviewer"
+    ],
+    "expected": 6,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "product-of-others",
+  "title": "Product of all others",
+  "topic": "Arrays & hashing",
+  "difficulty": "medium",
+  "function": "product_of_others",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[]",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "arrays",
+   "prefix sums",
+   "data"
+  ],
+  "statement": "Return a list where position i holds the product of every element of nums except nums[i]. Do it without division, in linear time.",
+  "constraints": [
+   "2 ≤ len(nums) ≤ 10^5",
+   "Products fit in a 32-bit integer"
+  ],
+  "hints": [
+   "The answer at i is (product of everything left of i) × (product of everything right of i).",
+   "Compute prefix products in one pass.",
+   "Then multiply in suffix products on a backwards pass, reusing the output list."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1) extra"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "expected": [
+     24,
+     12,
+     8,
+     6
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      -1,
+      1,
+      0,
+      -3,
+      3
+     ]
+    ],
+    "expected": [
+     0,
+     0,
+     9,
+     0,
+     0
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     3,
+     2
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     0,
+     0
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      2,
+      -2,
+      3,
+      -3
+     ]
+    ],
+    "expected": [
+     18,
+     -18,
+     12,
+     -12
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "zero-sum-triplets",
+  "title": "Triplets that sum to zero",
+  "topic": "Two pointers",
+  "difficulty": "medium",
+  "function": "zero_sum_triplets",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[][]",
+   "kind": "value"
+  },
+  "compare": "sorted_nested",
+  "tags": [
+   "two pointers",
+   "sorting",
+   "arrays"
+  ],
+  "statement": "Return every distinct triplet [a, b, c] of values from nums (using different positions) with a + b + c = 0. No triplet may appear twice. Order does not matter.",
+  "constraints": [
+   "3 ≤ len(nums) ≤ 3000"
+  ],
+  "hints": [
+   "Sorting first makes duplicates adjacent and enables two pointers.",
+   "Fix the first value, then search the rest with a left and right pointer.",
+   "Skip equal neighbours to avoid repeated triplets."
+  ],
+  "complexity": {
+   "time": "O(n²)",
+   "space": "O(1) extra"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      -1,
+      0,
+      1,
+      2,
+      -1,
+      -4
+     ]
+    ],
+    "expected": [
+     [
+      -1,
+      -1,
+      2
+     ],
+     [
+      -1,
+      0,
+      1
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    "expected": [],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -2,
+      0,
+      1,
+      1,
+      2
+     ]
+    ],
+    "expected": [
+     [
+      -2,
+      0,
+      2
+     ],
+     [
+      -2,
+      1,
+      1
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      3,
+      -2,
+      1,
+      0
+     ]
+    ],
+    "expected": [],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -4,
+      -1,
+      -1,
+      0,
+      1,
+      2,
+      2
+     ]
+    ],
+    "expected": [
+     [
+      -4,
+      2,
+      2
+     ],
+     [
+      -1,
+      -1,
+      2
+     ],
+     [
+      -1,
+      0,
+      1
+     ]
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "search-rotated",
+  "title": "Search a rotated list",
+  "topic": "Binary search",
+  "difficulty": "medium",
+  "function": "search_rotated",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "target",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "binary search",
+   "arrays"
+  ],
+  "statement": "A sorted list of distinct integers was rotated at an unknown point (for example [0,1,2,4,5,6,7] became [4,5,6,7,0,1,2]). Return the index of target or −1, in O(log n).",
+  "constraints": [
+   "1 ≤ len(nums) ≤ 5000"
+  ],
+  "hints": [
+   "At any midpoint, at least one half is still sorted.",
+   "Check whether the target lies inside the sorted half's range.",
+   "If it does, search there; otherwise search the other half."
+  ],
+  "complexity": {
+   "time": "O(log n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2
+     ],
+     0
+    ],
+    "expected": 4,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2
+     ],
+     3
+    ],
+    "expected": -1,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     0
+    ],
+    "expected": -1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      3,
+      1
+     ],
+     1
+    ],
+    "expected": 1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5,
+      1,
+      3
+     ],
+     5
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      6,
+      7,
+      8,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     8
+    ],
+    "expected": 2,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "count-islands",
+  "title": "Count the islands",
+  "topic": "Graphs",
+  "difficulty": "medium",
+  "function": "count_islands",
+  "params": [
+   {
+    "name": "grid",
+    "type": "int[][]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "graphs",
+   "bfs",
+   "dfs",
+   "grid",
+   "matrix",
+   "ml",
+   "computer vision"
+  ],
+  "statement": "grid is a map of 1s (land) and 0s (water). An island is land connected horizontally or vertically. Return the number of islands.",
+  "constraints": [
+   "1 ≤ rows, cols ≤ 300"
+  ],
+  "hints": [
+   "Each unvisited land cell starts a new island.",
+   "From it, visit every connected land cell (BFS or DFS).",
+   "Mark visited cells so you never count them twice."
+  ],
+  "complexity": {
+   "time": "O(rows · cols)",
+   "space": "O(rows · cols)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1
+      ]
+     ]
+    ],
+    "expected": 3,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ],
+    "expected": 1,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      [
+       0
+      ]
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      [
+       1,
+       0,
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "expected": 3,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      [
+       1
+      ],
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       1
+      ]
+     ]
+    ],
+    "expected": 2,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "level-order",
+  "title": "Tree level by level",
+  "topic": "Trees",
+  "difficulty": "medium",
+  "function": "level_order",
+  "params": [
+   {
+    "name": "root",
+    "type": "TreeNode",
+    "kind": "tree"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[][]",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "trees",
+   "bfs",
+   "queue",
+   "backend"
+  ],
+  "statement": "Return the values of a binary tree level by level, left to right, as a list of lists.",
+  "constraints": [
+   "0 ≤ nodes ≤ 2000"
+  ],
+  "hints": [
+   "Visiting nearest nodes first is breadth-first search.",
+   "Use a queue of nodes.",
+   "Process exactly the current queue length each round to separate levels."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      9,
+      20,
+      null,
+      null,
+      15,
+      7
+     ]
+    ],
+    "expected": [
+     [
+      3
+     ],
+     [
+      9,
+      20
+     ],
+     [
+      15,
+      7
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expected": [
+     [
+      1
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     []
+    ],
+    "expected": [],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    ],
+    "expected": [
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6,
+      7
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      null,
+      3,
+      null,
+      4
+     ]
+    ],
+    "expected": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "is-search-tree",
+  "title": "Is it a search tree?",
+  "topic": "Trees",
+  "difficulty": "medium",
+  "function": "is_search_tree",
+  "params": [
+   {
+    "name": "root",
+    "type": "TreeNode",
+    "kind": "tree"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "bool",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "trees",
+   "recursion",
+   "bst",
+   "databases"
+  ],
+  "statement": "Return true if the binary tree is a valid binary search tree: every node's left subtree holds only smaller values, its right subtree only larger values, and both subtrees are themselves valid.",
+  "constraints": [
+   "1 ≤ nodes ≤ 10^4"
+  ],
+  "hints": [
+   "Comparing a node only with its children is not enough.",
+   "Each node must fit inside a (low, high) range inherited from its ancestors.",
+   "Going left tightens the high bound; going right tightens the low bound."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(h)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      1,
+      3
+     ]
+    ],
+    "expected": true,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      5,
+      1,
+      4,
+      null,
+      null,
+      3,
+      6
+     ]
+    ],
+    "expected": false,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5,
+      4,
+      6,
+      null,
+      null,
+      3,
+      7
+     ]
+    ],
+    "expected": false,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      10,
+      5,
+      15,
+      2,
+      7,
+      12,
+      20
+     ]
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      2,
+      2,
+      2
+     ]
+    ],
+    "expected": false,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "merge-intervals",
+  "title": "Merge overlapping intervals",
+  "topic": "Intervals",
+  "difficulty": "medium",
+  "function": "merge_intervals",
+  "params": [
+   {
+    "name": "intervals",
+    "type": "int[][]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[][]",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "intervals",
+   "sorting",
+   "scheduling",
+   "backend",
+   "calendar"
+  ],
+  "statement": "Merge all overlapping [start, end] intervals (touching intervals such as [1,4] and [4,5] count as overlapping). Return the merged intervals sorted by start.",
+  "constraints": [
+   "1 ≤ len(intervals) ≤ 10^4",
+   "start ≤ end"
+  ],
+  "hints": [
+   "Overlaps are easy to spot once intervals are ordered.",
+   "Sort by start time.",
+   "Extend the last merged interval while the next one starts before it ends."
+  ],
+  "complexity": {
+   "time": "O(n log n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       8,
+       10
+      ],
+      [
+       15,
+       18
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1,
+      6
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      15,
+      18
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      [
+       1,
+       4
+      ],
+      [
+       4,
+       5
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1,
+      5
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      [
+       5,
+       7
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      5,
+      7
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      [
+       6,
+       8
+      ],
+      [
+       1,
+       9
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       4,
+       7
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1,
+      9
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       5,
+       6
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "fewest-coins",
+  "title": "Fewest coins",
+  "topic": "Dynamic programming",
+  "difficulty": "medium",
+  "function": "fewest_coins",
+  "params": [
+   {
+    "name": "coins",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "amount",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "dynamic programming",
+   "greedy",
+   "payments",
+   "finance"
+  ],
+  "statement": "Given coin denominations (unlimited supply of each) and an amount, return the fewest coins that add up to the amount, or −1 if it cannot be made.",
+  "constraints": [
+   "1 ≤ len(coins) ≤ 12",
+   "0 ≤ amount ≤ 10^4"
+  ],
+  "hints": [
+   "Greedy (largest coin first) fails for some coin sets, like [1, 3, 4] and 6.",
+   "best[x] = 1 + min(best[x − coin]) over usable coins.",
+   "Build best[] from 0 up to amount; unreachable stays at a sentinel."
+  ],
+  "complexity": {
+   "time": "O(amount · coins)",
+   "space": "O(amount)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      5
+     ],
+     11
+    ],
+    "expected": 3,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      2
+     ],
+     3
+    ],
+    "expected": -1,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     0
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      3,
+      4
+     ],
+     6
+    ],
+    "expected": 2,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      2,
+      5,
+      10,
+      1
+     ],
+     27
+    ],
+    "expected": 4,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      186,
+      419,
+      83,
+      408
+     ],
+     6249
+    ],
+    "expected": 20,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "can-finish-courses",
+  "title": "Can you finish every course?",
+  "topic": "Graphs",
+  "difficulty": "medium",
+  "function": "can_finish_courses",
+  "params": [
+   {
+    "name": "count",
+    "type": "int",
+    "kind": "value"
+   },
+   {
+    "name": "prerequisites",
+    "type": "int[][]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "bool",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "graphs",
+   "topological sort",
+   "dependencies",
+   "build systems",
+   "backend",
+   "devops"
+  ],
+  "statement": "There are count courses labelled 0 to count−1. Each pair [a, b] means course b must be taken before course a. Return true if it is possible to finish all courses.",
+  "constraints": [
+   "1 ≤ count ≤ 2000"
+  ],
+  "hints": [
+   "This is a dependency graph; finishing everything is impossible exactly when there is a cycle.",
+   "Kahn's algorithm: repeatedly take courses with no remaining prerequisites.",
+   "If you take all courses, there is no cycle."
+  ],
+  "complexity": {
+   "time": "O(V + E)",
+   "space": "O(V + E)"
+  },
+  "tests": [
+   {
+    "args": [
+     2,
+     [
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    "expected": true,
+    "hidden": false
+   },
+   {
+    "args": [
+     2,
+     [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "expected": false,
+    "hidden": false
+   },
+   {
+    "args": [
+     1,
+     []
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     4,
+     [
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ]
+     ]
+    ],
+    "expected": true,
+    "hidden": true
+   },
+   {
+    "args": [
+     3,
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       0
+      ]
+     ]
+    ],
+    "expected": false,
+    "hidden": true
+   },
+   {
+    "args": [
+     5,
+     [
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       3
+      ]
+     ]
+    ],
+    "expected": true,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "all-subsets",
+  "title": "Every subset",
+  "topic": "Backtracking",
+  "difficulty": "medium",
+  "function": "all_subsets",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[][]",
+   "kind": "value"
+  },
+  "compare": "sorted_nested",
+  "tags": [
+   "backtracking",
+   "recursion",
+   "combinatorics",
+   "bit manipulation"
+  ],
+  "statement": "nums has distinct integers. Return every possible subset, including the empty set, in any order.",
+  "constraints": [
+   "1 ≤ len(nums) ≤ 10"
+  ],
+  "hints": [
+   "Each element is either in or out: 2ⁿ subsets.",
+   "Backtracking: choose, recurse, un-choose.",
+   "Or iteratively: for each element, add it to a copy of every subset so far."
+  ],
+  "complexity": {
+   "time": "O(n · 2ⁿ)",
+   "space": "O(n · 2ⁿ)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     [],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      0
+     ]
+    ],
+    "expected": [
+     [],
+     [
+      0
+     ]
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      5,
+      9
+     ]
+    ],
+    "expected": [
+     [],
+     [
+      5
+     ],
+     [
+      9
+     ],
+     [
+      5,
+      9
+     ]
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      4,
+      1,
+      7,
+      2
+     ]
+    ],
+    "expected": [
+     [],
+     [
+      4
+     ],
+     [
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      7
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      4,
+      1,
+      7
+     ],
+     [
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      1,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      4,
+      7,
+      2
+     ],
+     [
+      1,
+      7,
+      2
+     ],
+     [
+      4,
+      1,
+      7,
+      2
+     ]
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "days-until-warmer",
+  "title": "Days until warmer",
+  "topic": "Stacks",
+  "difficulty": "medium",
+  "function": "days_until_warmer",
+  "params": [
+   {
+    "name": "temperatures",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[]",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "stack",
+   "monotonic stack",
+   "arrays",
+   "data"
+  ],
+  "statement": "For each day, return how many days you must wait for a warmer temperature. If no warmer day follows, use 0.",
+  "constraints": [
+   "1 ≤ len(temperatures) ≤ 10^5"
+  ],
+  "hints": [
+   "A day waits until a strictly warmer day appears.",
+   "Keep a stack of days still waiting, with decreasing temperatures.",
+   "When a warmer day arrives, pop and resolve every cooler waiting day."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      73,
+      74,
+      75,
+      71,
+      69,
+      72,
+      76,
+      73
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     4,
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      30,
+      40,
+      50,
+      60
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      30,
+      60,
+      90
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     0
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      90,
+      80,
+      70
+     ]
+    ],
+    "expected": [
+     0,
+     0,
+     0
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      50
+     ]
+    ],
+    "expected": [
+     0
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      55,
+      55,
+      56
+     ]
+    ],
+    "expected": [
+     2,
+     1,
+     0
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "kth-largest",
+  "title": "Kth largest value",
+  "topic": "Heaps",
+  "difficulty": "medium",
+  "function": "kth_largest",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "k",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "heap",
+   "sorting",
+   "quickselect",
+   "data",
+   "analytics"
+  ],
+  "statement": "Return the kth largest element in nums (by sorted position, so duplicates count separately).",
+  "constraints": [
+   "1 ≤ k ≤ len(nums) ≤ 10^5"
+  ],
+  "hints": [
+   "Sorting works in O(n log n); can you avoid sorting everything?",
+   "Keep a min-heap of the k largest values seen so far.",
+   "Its smallest element is the answer. Quickselect averages O(n)."
+  ],
+  "complexity": {
+   "time": "O(n log k)",
+   "space": "O(k)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      2,
+      1,
+      5,
+      6,
+      4
+     ],
+     2
+    ],
+    "expected": 5,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      3,
+      2,
+      3,
+      1,
+      2,
+      4,
+      5,
+      5,
+      6
+     ],
+     4
+    ],
+    "expected": 4,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     1
+    ],
+    "expected": 1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      7,
+      7,
+      7
+     ],
+     2
+    ],
+    "expected": 7,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -1,
+      -5,
+      0,
+      2
+     ],
+     3
+    ],
+    "expected": -1,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "max-non-adjacent",
+  "title": "Best non-adjacent sum",
+  "topic": "Dynamic programming",
+  "difficulty": "medium",
+  "function": "max_non_adjacent",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "dynamic programming",
+   "arrays"
+  ],
+  "statement": "Pick values from nums so that no two picked values are next to each other. Return the largest possible total. All values are non-negative.",
+  "constraints": [
+   "1 ≤ len(nums) ≤ 100",
+   "0 ≤ nums[i] ≤ 400"
+  ],
+  "hints": [
+   "At each position you either take it (and skip the previous) or skip it.",
+   "best(i) = max(best(i−1), best(i−2) + nums[i]).",
+   "Two running variables are enough."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      1
+     ]
+    ],
+    "expected": 4,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      2,
+      7,
+      9,
+      3,
+      1
+     ]
+    ],
+    "expected": 12,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      5
+     ]
+    ],
+    "expected": 5,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      2,
+      1,
+      1,
+      2
+     ]
+    ],
+    "expected": 4,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      10,
+      1,
+      1,
+      10,
+      1,
+      1,
+      10
+     ]
+    ],
+    "expected": 30,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "trapped-water",
+  "title": "Trapped rainwater",
+  "topic": "Two pointers",
+  "difficulty": "hard",
+  "function": "trapped_water",
+  "params": [
+   {
+    "name": "heights",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "two pointers",
+   "arrays",
+   "stack"
+  ],
+  "statement": "heights describes bars of width 1. After rain, how many units of water are trapped between the bars?",
+  "constraints": [
+   "1 ≤ len(heights) ≤ 2·10^4",
+   "0 ≤ heights[i] ≤ 10^5"
+  ],
+  "hints": [
+   "Water above a bar = min(tallest bar to its left, tallest to its right) − its height.",
+   "Prefix and suffix maximum arrays give an O(n)-space answer.",
+   "Two pointers: always move the side with the lower wall, tracking that side's max."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      0,
+      1,
+      0,
+      2,
+      1,
+      0,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1
+     ]
+    ],
+    "expected": 6,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      4,
+      2,
+      0,
+      3,
+      2,
+      5
+     ]
+    ],
+    "expected": 9,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      3,
+      0,
+      3
+     ]
+    ],
+    "expected": 3,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      5,
+      4,
+      3,
+      2,
+      1
+     ]
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      2,
+      0,
+      2,
+      0,
+      2
+     ]
+    ],
+    "expected": 4,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "smallest-covering-window",
+  "title": "Smallest covering window",
+  "topic": "Sliding window",
+  "difficulty": "hard",
+  "function": "smallest_covering_window",
+  "params": [
+   {
+    "name": "s",
+    "type": "string",
+    "kind": "value"
+   },
+   {
+    "name": "t",
+    "type": "string",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "string",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "sliding window",
+   "strings",
+   "hashing",
+   "search"
+  ],
+  "statement": "Return the shortest substring of s that contains every character of t, including repeats. If none exists, return an empty string. The shortest window is unique in every test.",
+  "constraints": [
+   "1 ≤ len(s), len(t) ≤ 10^5"
+  ],
+  "hints": [
+   "Expand the right edge until the window covers t.",
+   "Then shrink from the left while it still covers t, recording the best.",
+   "Track how many required characters are still missing to check coverage in O(1)."
+  ],
+  "complexity": {
+   "time": "O(n + m)",
+   "space": "O(alphabet)"
+  },
+  "tests": [
+   {
+    "args": [
+     "ADOBECODEBANC",
+     "ABC"
+    ],
+    "expected": "BANC",
+    "hidden": false
+   },
+   {
+    "args": [
+     "a",
+     "a"
+    ],
+    "expected": "a",
+    "hidden": false
+   },
+   {
+    "args": [
+     "a",
+     "aa"
+    ],
+    "expected": "",
+    "hidden": true
+   },
+   {
+    "args": [
+     "xyzzyx",
+     "zz"
+    ],
+    "expected": "zz",
+    "hidden": true
+   },
+   {
+    "args": [
+     "cabwefgewcwaefgcf",
+     "cae"
+    ],
+    "expected": "cwae",
+    "hidden": true
+   },
+   {
+    "args": [
+     "thequickbrownfox",
+     "fox"
+    ],
+    "expected": "fox",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "median-of-two",
+  "title": "Median of two sorted lists",
+  "topic": "Binary search",
+  "difficulty": "hard",
+  "function": "median_of_two",
+  "params": [
+   {
+    "name": "first",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "second",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "float",
+   "kind": "value"
+  },
+  "compare": "float",
+  "tags": [
+   "binary search",
+   "arrays",
+   "statistics",
+   "data"
+  ],
+  "statement": "Return the median of the combined values of two sorted lists. Aim for O(log(m + n)).",
+  "constraints": [
+   "0 ≤ m, n ≤ 1000",
+   "1 ≤ m + n"
+  ],
+  "hints": [
+   "Merging is O(m + n). The fast solution partitions both lists instead.",
+   "Binary search a cut in the shorter list; the other cut follows from the total length.",
+   "A cut is right when every value on the left is ≤ every value on the right."
+  ],
+  "complexity": {
+   "time": "O(log(min(m, n)))",
+   "space": "O(1)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      3
+     ],
+     [
+      2
+     ]
+    ],
+    "expected": 2.0,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "expected": 2.5,
+    "hidden": false
+   },
+   {
+    "args": [
+     [],
+     [
+      1
+     ]
+    ],
+    "expected": 1.0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      2
+     ],
+     []
+    ],
+    "expected": 2.0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      5,
+      9
+     ],
+     [
+      2,
+      3,
+      10,
+      11
+     ]
+    ],
+    "expected": 5.0,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      -5,
+      -3
+     ],
+     [
+      -4
+     ]
+    ],
+    "expected": -4.0,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "edit-distance",
+  "title": "Edit distance",
+  "topic": "Dynamic programming",
+  "difficulty": "hard",
+  "function": "edit_distance",
+  "params": [
+   {
+    "name": "source",
+    "type": "string",
+    "kind": "value"
+   },
+   {
+    "name": "target",
+    "type": "string",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "dynamic programming",
+   "strings",
+   "nlp",
+   "ml",
+   "search"
+  ],
+  "statement": "Return the minimum number of single-character insertions, deletions or replacements needed to turn source into target.",
+  "constraints": [
+   "0 ≤ len(source), len(target) ≤ 500"
+  ],
+  "hints": [
+   "Think about the last characters of each prefix.",
+   "dist[i][j] is the cost for the first i and first j characters.",
+   "If the characters match, carry dist[i−1][j−1]; otherwise 1 + min of the three neighbours."
+  ],
+  "complexity": {
+   "time": "O(m · n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     "horse",
+     "ros"
+    ],
+    "expected": 3,
+    "hidden": false
+   },
+   {
+    "args": [
+     "intention",
+     "execution"
+    ],
+    "expected": 5,
+    "hidden": false
+   },
+   {
+    "args": [
+     "",
+     "abc"
+    ],
+    "expected": 3,
+    "hidden": true
+   },
+   {
+    "args": [
+     "same",
+     "same"
+    ],
+    "expected": 0,
+    "hidden": true
+   },
+   {
+    "args": [
+     "kitten",
+     "sitting"
+    ],
+    "expected": 3,
+    "hidden": true
+   },
+   {
+    "args": [
+     "a",
+     ""
+    ],
+    "expected": 1,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "largest-rectangle",
+  "title": "Largest rectangle in bars",
+  "topic": "Stacks",
+  "difficulty": "hard",
+  "function": "largest_rectangle",
+  "params": [
+   {
+    "name": "heights",
+    "type": "int[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "stack",
+   "monotonic stack",
+   "arrays"
+  ],
+  "statement": "heights describes bars of width 1 standing side by side. Return the area of the largest rectangle that fits entirely inside the bars.",
+  "constraints": [
+   "1 ≤ len(heights) ≤ 10^5"
+  ],
+  "hints": [
+   "For each bar, the widest rectangle at its height extends until a shorter bar on each side.",
+   "A stack of increasing heights finds those boundaries.",
+   "When a shorter bar arrives, pop and compute areas; a sentinel 0 at the end flushes the stack."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      1,
+      5,
+      6,
+      2,
+      3
+     ]
+    ],
+    "expected": 10,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      2,
+      4
+     ]
+    ],
+    "expected": 4,
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expected": 1,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      3,
+      3,
+      3,
+      3
+     ]
+    ],
+    "expected": 12,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      6,
+      2,
+      5,
+      4,
+      5,
+      1,
+      6
+     ]
+    ],
+    "expected": 12,
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    "expected": 9,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "word-ladder-steps",
+  "title": "Word ladder",
+  "topic": "Graphs",
+  "difficulty": "hard",
+  "function": "word_ladder_steps",
+  "params": [
+   {
+    "name": "begin",
+    "type": "string",
+    "kind": "value"
+   },
+   {
+    "name": "end",
+    "type": "string",
+    "kind": "value"
+   },
+   {
+    "name": "words",
+    "type": "string[]",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "graphs",
+   "bfs",
+   "strings",
+   "search"
+  ],
+  "statement": "Change begin into end one letter at a time; every intermediate word must be in words. Return the number of words in the shortest such sequence (counting begin and end), or 0 if it is impossible.",
+  "constraints": [
+   "1 ≤ len(begin) ≤ 10",
+   "1 ≤ len(words) ≤ 5000"
+  ],
+  "hints": [
+   "Words are nodes; one-letter differences are edges.",
+   "The shortest sequence in an unweighted graph is found with BFS.",
+   "Generate neighbours by trying every letter at every position and checking a set."
+  ],
+  "complexity": {
+   "time": "O(n · L · 26)",
+   "space": "O(n)"
+  },
+  "tests": [
+   {
+    "args": [
+     "hit",
+     "cog",
+     [
+      "hot",
+      "dot",
+      "dog",
+      "lot",
+      "log",
+      "cog"
+     ]
+    ],
+    "expected": 5,
+    "hidden": false
+   },
+   {
+    "args": [
+     "hit",
+     "cog",
+     [
+      "hot",
+      "dot",
+      "dog",
+      "lot",
+      "log"
+     ]
+    ],
+    "expected": 0,
+    "hidden": false
+   },
+   {
+    "args": [
+     "a",
+     "c",
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    "expected": 2,
+    "hidden": true
+   },
+   {
+    "args": [
+     "cold",
+     "warm",
+     [
+      "cord",
+      "card",
+      "ward",
+      "warm",
+      "word",
+      "worm",
+      "corm"
+     ]
+    ],
+    "expected": 5,
+    "hidden": true
+   },
+   {
+    "args": [
+     "same",
+     "same",
+     [
+      "same"
+     ]
+    ],
+    "expected": 1,
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "merge-k-lists",
+  "title": "Merge k sorted lists",
+  "topic": "Heaps",
+  "difficulty": "hard",
+  "function": "merge_k_lists",
+  "params": [
+   {
+    "name": "lists",
+    "type": "ListNode[]",
+    "kind": "linked_lists"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "ListNode",
+   "kind": "linked_list"
+  },
+  "compare": "exact",
+  "tags": [
+   "heap",
+   "linked list",
+   "merge",
+   "distributed systems",
+   "backend"
+  ],
+  "statement": "You are given k linked lists, each sorted in ascending order. Merge them into one sorted linked list and return its head.",
+  "constraints": [
+   "0 ≤ k ≤ 10^4",
+   "total nodes ≤ 10^4"
+  ],
+  "hints": [
+   "Repeatedly picking the smallest head is the core step.",
+   "A min-heap of the current heads makes that O(log k).",
+   "Alternatively, merge lists in pairs like merge sort."
+  ],
+  "complexity": {
+   "time": "O(N log k)",
+   "space": "O(k)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       1,
+       4,
+       5
+      ],
+      [
+       1,
+       3,
+       4
+      ],
+      [
+       2,
+       6
+      ]
+     ]
+    ],
+    "expected": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     4,
+     5,
+     6
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     []
+    ],
+    "expected": [],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      []
+     ]
+    ],
+    "expected": [],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      [
+       2
+      ],
+      [],
+      [
+       1
+      ]
+     ]
+    ],
+    "expected": [
+     1,
+     2
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      [
+       -3,
+       0
+      ],
+      [
+       -2,
+       9
+      ],
+      [
+       5,
+       6,
+       7
+      ],
+      [
+       -10
+      ]
+     ]
+    ],
+    "expected": [
+     -10,
+     -3,
+     -2,
+     0,
+     5,
+     6,
+     7,
+     9
+    ],
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "id": "window-maximums",
+  "title": "Sliding window maximums",
+  "topic": "Sliding window",
+  "difficulty": "hard",
+  "function": "window_maximums",
+  "params": [
+   {
+    "name": "nums",
+    "type": "int[]",
+    "kind": "value"
+   },
+   {
+    "name": "k",
+    "type": "int",
+    "kind": "value"
+   }
+  ],
+  "returns": {
+   "name": "result",
+   "type": "int[]",
+   "kind": "value"
+  },
+  "compare": "exact",
+  "tags": [
+   "sliding window",
+   "deque",
+   "monitoring",
+   "data",
+   "analytics"
+  ],
+  "statement": "A window of size k slides across nums one step at a time. Return the maximum of each window.",
+  "constraints": [
+   "1 ≤ k ≤ len(nums) ≤ 10^5"
+  ],
+  "hints": [
+   "Recomputing each window's max is O(n · k).",
+   "Keep a deque of indices whose values are decreasing.",
+   "Drop indices that leave the window from the front, and smaller values from the back."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(k)"
+  },
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      3,
+      -1,
+      -3,
+      5,
+      3,
+      6,
+      7
+     ],
+     3
+    ],
+    "expected": [
+     3,
+     3,
+     5,
+     5,
+     6,
+     7
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     1
+    ],
+    "expected": [
+     1
+    ],
+    "hidden": false
+   },
+   {
+    "args": [
+     [
+      9,
+      8,
+      7,
+      6
+     ],
+     2
+    ],
+    "expected": [
+     9,
+     8,
+     7
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     4
+    ],
+    "expected": [
+     4
+    ],
+    "hidden": true
+   },
+   {
+    "args": [
+     [
+      4,
+      2,
+      12,
+      3,
+      8,
+      1,
+      7
+     ],
+     2
+    ],
+    "expected": [
+     4,
+     12,
+     12,
+     8,
+     8,
+     7
+    ],
+    "hidden": true
+   }
+  ]
+ }
+]
