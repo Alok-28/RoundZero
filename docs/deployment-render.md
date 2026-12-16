@@ -13,7 +13,7 @@ The free Render web service has about 512 MB of memory, which is too small for t
 Measured on 16 December 2026 with only the cloud dependencies installed: about 160 MB at idle and 172 MB with 10 concurrent sessions (mocked model).
 
 ## 1. Get a Groq API key (free)
-console.groq.com → API Keys → Create API Key. Copy it once; it is a secret. Model IDs used below (`llama-3.1-8b-instant`, `whisper-large-v3-turbo`) were listed as production models on 16 December 2026. If one disappears, pick a replacement from the console's model list.
+console.groq.com → API Keys → Create API Key. Copy it once; it is a secret. Models available differ by account: check console.groq.com → Settings → Limits. On 16 December 2026 the development account had `openai/gpt-oss-20b` (used below) and `whisper-large-v3-turbo`, but no Llama models; a model your account lacks fails with `model_not_found` in the Render logs. The free tier allowed about 100 chat requests a day per model, roughly 10–15 interviews including reports.
 
 ## 2. Get the Supabase connection string Render can reach
 Render's free services use IPv4. Supabase's direct database host may be IPv6-only, so use the **pooler**: Supabase → your project → Connect → **Session pooler**. The host contains `pooler.supabase.com`. Change the start from `postgresql://` to `postgresql+psycopg://` and put in your database password. If your existing `DATABASE_URL` or `API_DATABASE_URL` in the root `.env` already uses a pooler host, reuse it.
@@ -39,7 +39,7 @@ Environment variables (mark the secret ones as secret):
 | `SUPABASE_URL` | same value as `VITE_SUPABASE_URL` in Vercel |
 | `SUPABASE_ANON_KEY` | same value as `VITE_SUPABASE_ANON_KEY` in Vercel |
 | `GROQ_API_KEY` | your Groq key (secret) |
-| `GROQ_MODEL` | `llama-3.1-8b-instant` |
+| `GROQ_MODEL` | `openai/gpt-oss-20b` (or another chat model your account lists) |
 | `CORS_ORIGINS` | `https://round-zero-gamma.vercel.app` |
 
 `LLM_PROVIDER=groq`, `STT_BACKEND=groq`, `TTS_BACKEND=browser` and `RETRIEVAL_BACKEND=keyword` are already set inside the image. Migrations run automatically on every start and are idempotent.
