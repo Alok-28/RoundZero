@@ -147,3 +147,39 @@ def test_keyword_retrieval_finds_matching_note(cloud) -> None:
     finally:
         with get_engine().begin() as db:
             db.execute(text("DELETE FROM knowledge_chunks WHERE id=:id"), {"id": note_id})
+
+
+def test_groq_answer_with_extra_keys_and_wrapper_is_accepted(cloud, monkeypatch) -> None:
+    import json as jsonlib
+
+    from app.schemas.question import QuestionRequest
+    from app.services.questions import generate_question
+
+    payload = {"question": {"question_text": "How would you design a feature store for an ML team?", "topic": "MLOps",
+                            "difficulty": "hard", "expected_concepts": ["offline/online consistency"], "notes": "extra"}}
+    captured = {}
+
+    def fake_post(url, payload_body, headers, timeout):
+        captured["system"] = payload_body["messages"][0]["content"]
+        return {"choices": [{"message": {"content": jsonlib.dumps(payload)}}], "usage": {}}
+
+    monkeypatch.setattr("app.providers.groq.post_json", fake_post)
+    result = generate_question(QuestionRequest(role="AI engineer", mode="technical", difficulty="medium",
+                                               allow_cloud_processing=True), get_settings())
+    assert result.question.topic == "MLOps"
+    assert result.question.difficulty == "medium"  # the workflow's requested level wins
+    assert "instance, not a schema" in captured["system"] and "question_text" in captured["system"]
+
+
+def test_rejected_output_is_logged_without_content(cloud, monkeypatch, caplog) -> None:
+    from app.providers.base import ProviderError
+    from app.schemas.question import QuestionRequest
+    from app.services.questions import generate_question
+
+    secret = "Asha's confidential project at Acme"
+    monkeypatch.setattr("app.providers.groq.post_json", lambda *a, **k: {"choices": [{"message": {"content": '{"question_text": "' + secret + '"}'}}]})
+    with pytest.raises(ProviderError):
+        generate_question(QuestionRequest(role="AI engineer", mode="technical", difficulty="medium", allow_cloud_processing=True), get_settings())
+    assert "Question output rejected" in caplog.text
+    assert "topic: missing" in caplog.text
+    assert secret not in caplog.text

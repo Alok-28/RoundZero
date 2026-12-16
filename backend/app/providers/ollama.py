@@ -8,6 +8,7 @@ from app.providers.base import (
     ProviderOutputError,
     SchemaT,
     Usage,
+    coerce_to_schema,
 )
 from app.providers.http import post_json
 
@@ -31,7 +32,7 @@ class OllamaProvider:
         )
         try:
             raw = json.loads(result["message"]["content"])
-            data = schema.model_validate(raw)
+            data = coerce_to_schema(raw, schema)
         except (KeyError, TypeError, ValueError, ValidationError) as exc:
             raise ProviderOutputError("Model returned an invalid structured answer") from exc
         return Generation(

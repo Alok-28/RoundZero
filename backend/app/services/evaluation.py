@@ -1,8 +1,9 @@
+import logging
 import time
 from dataclasses import dataclass
 
 from app.core.config import get_settings
-from app.providers.base import Message, ProviderError, ProviderOutputError
+from app.providers.base import Message, ProviderError, ProviderOutputError, describe_error
 from app.rag.knowledge import RetrievedChunk
 from app.schemas.report import EvaluationOutput
 from app.services.questions import configured_provider
@@ -92,10 +93,12 @@ def evaluate_answer(
                 return EvaluatedAnswer(output, generated.model, score, scores)
             except ProviderOutputError as exc:
                 last_error = exc
+                logging.getLogger("roundzero.evaluation").warning("Evaluation output rejected (%s): %s", type(provider).__name__, describe_error(exc.__cause__ or exc))
                 if attempt == 0:
                     messages.append(Message("user", "Repair the evaluation. Quotes must occur in the answer and source IDs must be supplied IDs."))
             except ProviderError as exc:
                 last_error = exc
+                logging.getLogger("roundzero.evaluation").warning("Evaluation provider failed (%s): %s", type(provider).__name__, exc)
                 break
     raise ProviderError("Evaluation is unavailable") from last_error
 

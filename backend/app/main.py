@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -15,6 +16,8 @@ from app.api.resumes import router as resumes_router
 from app.api.voice import router as voice_router
 from app.core.config import get_settings
 
+# App warnings (for example why a model answer was rejected) go to stdout for the host's logs.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 settings = get_settings()
 app = FastAPI(title="RoundZero API", version="0.1.0")
 
