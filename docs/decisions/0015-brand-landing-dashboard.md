@@ -33,3 +33,7 @@ A "Get ready" checklist (role, resume, finished interview, scored report) replac
 - axe-core: 0 violations on `/`, `/login` and the dashboard (with data and empty) in both themes.
 - Playwright journey: 2/2 on the real API and PostgreSQL.
 - Screenshots were reviewed at 1366 px and 390 px.
+
+## Update (2026-12-16): palette replaced
+
+The forest/olive/cream palette was replaced with ink teal `#0B2E33`, sea `#2F7D80`, mist `#F1F7F6`, amber `#F2A93B` and ember `#D9822B`. Teal carries structure and the interview stage; amber marks live states, highlights, focus and the dark-mode accent. Re-checked with axe-core (WCAG 2.1 AA) in light and dark: 0 violations.

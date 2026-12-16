@@ -6,7 +6,7 @@ import { useResolvedTheme } from '../hooks/useResolvedTheme'
 export default function Spot({ children, className = '', ...rest }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   const theme = useResolvedTheme()
   return <SpotlightCard {...rest} className={`spot ${className}`} theme={theme}
-    spotlightColor={theme === 'dark' ? '#dda15e' : '#606c38'} intensity={theme === 'dark' ? 0.35 : 0.22} spotlightSize={340}>
+    spotlightColor={theme === 'dark' ? '#f2a93b' : '#2f7d80'} intensity={theme === 'dark' ? 0.35 : 0.22} spotlightSize={340}>
     {children}
   </SpotlightCard>
 }

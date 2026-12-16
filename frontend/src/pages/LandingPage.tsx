@@ -41,10 +41,10 @@ export default function LandingPage() {
   return <div className="landing">
     <section className="hero" aria-labelledby="hero-heading">
       <div className="hero-bg" aria-hidden="true">
-        <DotGrid dotSize={3} gap={22} baseColor={theme === 'dark' ? '#2b3a1a' : '#d9d9cc'} activeColor={theme === 'dark' ? '#dda15e' : '#606c38'} proximity={110} />
+        <DotGrid dotSize={3} gap={22} baseColor={theme === 'dark' ? '#173a3f' : '#cfdcdb'} activeColor={theme === 'dark' ? '#f2a93b' : '#2f7d80'} proximity={110} />
       </div>
       <div className="hero-copy">
-        <span className="badge"><span className="dot" aria-hidden="true" /><ShinyText text="Free and open source · runs on your laptop" speed={3} color={theme === 'dark' ? '#d9d8be' : '#4b5529'} shineColor={theme === 'dark' ? '#ffffff' : '#bc6c25'} /></span>
+        <span className="badge"><span className="dot" aria-hidden="true" /><ShinyText text="Free and open source · runs on your laptop" speed={3} color={theme === 'dark' ? '#d3e3e2' : '#1f6468'} shineColor={theme === 'dark' ? '#ffffff' : '#d9822b'} /></span>
         <h1 id="hero-heading" tabIndex={-1} className="sr-only">{HEADLINE}</h1>
         <div className="hero-title" aria-hidden="true">
           <BlurText text={HEADLINE} animateBy="words" direction="top" delay={90} className="hero-title-text" />
