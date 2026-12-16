@@ -1,6 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import PracticePanel from '../components/PracticePanel'
+
+const findCurrentQuestion = async (text: string) => within(await screen.findByRole('region', { name: 'Current question' })).getByText(text)
 
 vi.mock('../components/VoiceRecorder', () => ({
   default: ({ onTranscript }: { onTranscript: (value: { text: string; session_version: number; question_id: string; duration_seconds: number }) => void }) =>
@@ -32,7 +34,7 @@ describe('practice transcript correction', () => {
     render(<PracticePanel token="test-token" targetRole="Backend developer" />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Start interview' }))
-    await screen.findByText('Explain SQL indexes')
+    await findCurrentQuestion('Explain SQL indexes')
     fireEvent.click(screen.getByRole('button', { name: 'Mock transcript' }))
     const editor = screen.getByRole('textbox', { name: /Your answer or corrected transcript/i })
     expect(editor).toHaveValue('I use Python')
@@ -58,7 +60,7 @@ describe('practice transcript correction', () => {
     }))
     render(<PracticePanel token="test-token" />)
     fireEvent.click(await screen.findByRole('button', { name: /Backend developer · technical · active/i }))
-    expect(await screen.findByText('Explain SQL indexes')).toBeInTheDocument()
+    expect(await findCurrentQuestion('Explain SQL indexes')).toBeInTheDocument()
     expect(screen.getByText(/Target time:/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Finish interview' }))
     await waitFor(() => expect(finished).toBe(true))
@@ -76,7 +78,7 @@ describe('practice transcript correction', () => {
     }))
     render(<PracticePanel token="test-token" />)
     fireEvent.click(await screen.findByRole('button', { name: /Backend developer · technical · active/i }))
-    await screen.findByText('Explain SQL indexes')
+    await findCurrentQuestion('Explain SQL indexes')
     fireEvent.click(screen.getByRole('button', { name: 'Delete this interview and report' }))
     expect(deleted).toBe(false)
     expect(window.confirm).toHaveBeenCalledOnce()

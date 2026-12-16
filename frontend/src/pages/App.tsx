@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { AudioLines, FileText, LayoutDashboard, LogOut, Menu, Mic, Moon, Plus, Settings, Sun, TrendingUp, X } from 'lucide-react'
 import { apiRequest, BUSY_EVENT, SESSION_EXPIRED_EVENT, SLOW_EVENT } from '../services/api'
 import { applyTheme, readTheme, type ThemeChoice } from '../services/theme'
 import type { Profile } from '../services/types'
@@ -15,17 +16,28 @@ import SettingsPage from './SettingsPage'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 const TOKEN_KEY = 'roundzero_token'
+export const REPO_URL = 'https://github.com/Alok-28/RoundZero'
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/interviews/new', label: 'Practice', match: '/interviews' },
-  { to: '/resumes', label: 'Resume & job' },
-  { to: '/coach', label: 'Progress & coach' },
-  { to: '/settings', label: 'Settings' },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/interviews/new', label: 'Practice', icon: Mic, match: '/interviews' },
+  { to: '/resumes', label: 'Resume & job', icon: FileText },
+  { to: '/coach', label: 'Progress & coach', icon: TrendingUp },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
 function prefersDark() {
   return typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
+export function Brand({ to }: { to: string }) {
+  return <Link className="brand" to={to}><span className="brand-mark" aria-hidden="true"><AudioLines /></span>DryRun</Link>
+}
+
+function ThemeButton({ dark, onToggle, className = 'ghost' }: { dark: boolean; onToggle: () => void; className?: string }) {
+  return <button type="button" className={className} onClick={onToggle} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
+    {dark ? <Sun /> : <Moon />}
+  </button>
 }
 
 function SignIn({ notice, onToken }: { notice: string; onToken: (token: string) => void }) {
@@ -49,15 +61,14 @@ function SignIn({ notice, onToken }: { notice: string; onToken: (token: string) 
 
   usePageTitle('Sign in')
   return <div className="welcome">
-    <h1 tabIndex={-1}>Build confidence, one answer at a time.</h1>
-    <p className="lead">Sign in to continue your practice, or create a free account.</p>
+    <h1 tabIndex={-1}>Welcome to DryRun</h1>
+    <p className="lead">Sign in to continue practising, or create a free account.</p>
     {notice && <p role="status" className="notice">{notice}</p>}
     <form className="card form" onSubmit={event => { event.preventDefault(); void auth('token?grant_type=password', result => { if (!result.access_token) throw new Error('Sign in failed'); onToken(result.access_token) }) }}>
-      <h2>Sign in</h2>
       <label>Email<input type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
       <label>Password<input type="password" required autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} /></label>
       <button className="primary" disabled={busy}>Sign in</button>
-      <button type="button" onClick={() => void auth('signup', () => setMessage({ text: 'Account created. Check your email to confirm it, then sign in.', error: false }))} disabled={busy || !email || password.length < 6}>Create account</button>
+      <button type="button" className="ghost" onClick={() => void auth('signup', () => setMessage({ text: 'Account created. Check your email to confirm it, then sign in.', error: false }))} disabled={busy || !email || password.length < 6}>Create account</button>
       {password.length > 0 && password.length < 6 && <small className="muted">New accounts need a password of at least 6 characters.</small>}
       {message && <p role={message.error ? 'alert' : 'status'} className={`notice${message.error ? ' error' : ''}`}>{message.text}</p>}
     </form>
@@ -65,7 +76,34 @@ function SignIn({ notice, onToken }: { notice: string; onToken: (token: string) 
 }
 
 function NotFound() {
-  return <div className="page-head"><h1 tabIndex={-1}>Page not found</h1><p className="lead"><Link to="/dashboard">Go to the dashboard</Link></p></div>
+  return <div className="page-head"><div><h1 tabIndex={-1}>Page not found</h1><p className="lead"><Link to="/dashboard">Go to the dashboard</Link></p></div></div>
+}
+
+function Banners({ busy, slow }: { busy: boolean; slow: boolean }) {
+  return <>
+    {busy && <p role="status" className="busy-banner">The AI is busy with another request. Waiting for a free slot…</p>}
+    {slow && !busy && <p role="status" className="busy-banner">Still working… If the server was asleep, the first request can take up to a minute.</p>}
+  </>
+}
+
+function PublicLayout({ children, dark, onTheme, mainRef }: { children: ReactNode; dark: boolean; onTheme: () => void; mainRef: React.RefObject<HTMLElement> }) {
+  return <div className="site">
+    <a className="skip-link" href="#main">Skip to main content</a>
+    <header className="site-nav"><div className="site-nav-inner">
+      <Brand to="/" />
+      <nav aria-label="Primary" className="site-links"><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/#faq">FAQ</a></nav>
+      <div className="site-actions">
+        <ThemeButton dark={dark} onToggle={onTheme} />
+        <Link className="button ghost" to="/login">Sign in</Link>
+        <Link className="button primary" to="/login">Get started</Link>
+      </div>
+    </div></header>
+    <main id="main" ref={mainRef} tabIndex={-1} className="site-main">{children}</main>
+    <footer className="site-footer"><div className="site-footer-inner">
+      <span>DryRun · Practice is for learning, not hiring decisions.</span>
+      <span><a href={REPO_URL} target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div></footer>
+  </div>
 }
 
 export default function App() {
@@ -75,6 +113,7 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [modelsBusy, setModelsBusy] = useState(false)
   const [slow, setSlow] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const firstRender = useRef(true)
@@ -100,40 +139,59 @@ export default function App() {
 
   // Move keyboard and screen-reader focus to the new page's heading after client-side navigation.
   useEffect(() => {
+    setNavOpen(false)
     if (firstRender.current) { firstRender.current = false; return }
+    if (location.hash) return
     const frame = window.requestAnimationFrame(() => {
       const target = mainRef.current?.querySelector<HTMLElement>('h1[tabindex="-1"]') ?? mainRef.current
       target?.focus()
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [location.pathname])
+  }, [location.pathname, location.hash])
 
   function onToken(value: string) { sessionStorage.setItem(TOKEN_KEY, value); setNotice(''); setToken(value) }
   function signOut(message = '') { sessionStorage.removeItem(TOKEN_KEY); setToken(''); setProfile(null); setNotice(message) }
 
   const dark = theme === 'dark' || (theme === 'system' && prefersDark())
+  const toggleTheme = () => setTheme(dark ? 'light' : 'dark')
 
-  const isLanding = !token && location.pathname === '/'
-  return <div className={`shell${isLanding ? ' shell-landing' : ''}`}>
-    <a className="skip-link" href="#main">Skip to main content</a>
-    <header className="topbar">
-      <Link className="brand" to={token ? '/dashboard' : '/'}><span className="brand-mark" aria-hidden="true">R</span>RoundZero<span className="brand-ai"> AI</span></Link>
-      {!token && <nav aria-label="Primary" className="nav public-nav"><a href="/#how">How it works</a><Link to="/login">Sign in</Link></nav>}
-      {token && <nav aria-label="Primary" className="nav">{NAV.map(item => <NavLink key={item.to} to={item.to}
-        className={({ isActive }) => (isActive || (item.match && location.pathname.startsWith(item.match)) ? 'active' : undefined)}>{item.label}</NavLink>)}</nav>}
-      <div className="topbar-actions">
-        <button type="button" className="ghost" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? '☀' : '☾'}</button>
-        {token && <button type="button" className="ghost" onClick={() => signOut()}>Sign out</button>}
-      </div>
-    </header>
-    {modelsBusy && <p role="status" className="busy-banner">The AI is busy with another request. Waiting for a free slot…</p>}
-    {slow && !modelsBusy && <p role="status" className="busy-banner">Still working… If the server was asleep, the first request can take up to a minute.</p>}
-    <main id="main" ref={mainRef} tabIndex={-1}>
-      {!token ? <Routes>
+  if (!token) {
+    return <PublicLayout dark={dark} onTheme={toggleTheme} mainRef={mainRef}>
+      <Banners busy={modelsBusy} slow={slow} />
+      <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<SignIn notice={notice} onToken={onToken} />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes> : <Routes>
+      </Routes>
+    </PublicLayout>
+  }
+
+  const name = profile?.display_name?.trim() || 'You'
+  return <div className={`app${navOpen ? ' nav-open' : ''}`}>
+    <a className="skip-link" href="#main">Skip to main content</a>
+    <div className="mobile-bar">
+      <Brand to="/dashboard" />
+      <button type="button" className="ghost" aria-label={navOpen ? 'Close menu' : 'Open menu'} aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>{navOpen ? <X /> : <Menu />}</button>
+    </div>
+    {navOpen && <div className="scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
+    <aside className="sidebar">
+      <Brand to="/dashboard" />
+      <nav aria-label="Primary" className="side-nav">{NAV.map(item => <NavLink key={item.to} to={item.to}
+        className={({ isActive }) => (isActive || (item.match && location.pathname.startsWith(item.match)) ? 'active' : undefined)}>
+        <item.icon aria-hidden="true" />{item.label}</NavLink>)}</nav>
+      <div className="side-cta"><Link className="button primary" to="/interviews/new"><Plus aria-hidden="true" />New interview</Link></div>
+      <div className="side-foot">
+        <div className="side-user"><span className="avatar" aria-hidden="true">{name[0].toUpperCase()}</span>
+          <div><strong>{name}</strong><small>{profile?.target_role || 'Set your target role'}</small></div></div>
+        <div className="side-actions">
+          <ThemeButton dark={dark} onToggle={toggleTheme} />
+          <button type="button" className="ghost" onClick={() => signOut()}><LogOut aria-hidden="true" />Sign out</button>
+        </div>
+      </div>
+    </aside>
+    <main id="main" ref={mainRef} tabIndex={-1} className="main"><div className="main-inner">
+      <Banners busy={modelsBusy} slow={slow} />
+      <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<DashboardPage token={token} profile={profile} />} />
@@ -144,8 +202,8 @@ export default function App() {
         <Route path="/coach" element={<CoachPage token={token} />} />
         <Route path="/settings" element={<SettingsPage token={token} profile={profile} onProfile={setProfile} theme={theme} onTheme={setTheme} />} />
         <Route path="*" element={<NotFound />} />
-      </Routes>}
-    </main>
-    <footer>RoundZero AI <span aria-hidden="true">·</span> Practice is for learning, not hiring decisions.</footer>
+      </Routes>
+      <p className="app-footer">Scores are coaching estimates, not hiring decisions.</p>
+    </div></main>
   </div>
 }

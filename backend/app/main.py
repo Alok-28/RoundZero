@@ -24,7 +24,7 @@ logging.getLogger("roundzero").info(
     settings.llm_provider, settings.groq_model if settings.llm_provider == "groq" else settings.ollama_model,
     bool(settings.groq_api_key), settings.stt_backend, settings.tts_backend, settings.retrieval_backend,
 )
-app = FastAPI(title="RoundZero API", version="0.1.0")
+app = FastAPI(title="DryRun API", version="0.1.0")
 
 
 @app.middleware("http")

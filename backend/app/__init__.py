@@ -1,1 +1,1 @@
-"""RoundZero API package."""
+"""DryRun API package (formerly RoundZero)."""

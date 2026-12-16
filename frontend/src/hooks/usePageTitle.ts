@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
 
 export function usePageTitle(title: string) {
-  useEffect(() => { document.title = `${title} · RoundZero AI` }, [title])
+  useEffect(() => { document.title = `${title} · DryRun` }, [title])
 }

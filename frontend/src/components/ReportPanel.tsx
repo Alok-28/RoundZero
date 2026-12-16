@@ -67,7 +67,7 @@ export default function ReportPanel({ sessionId, token }: { sessionId: string; t
       if (!response.ok) throw new Error(`PDF download failed (${response.status})`)
       const url = URL.createObjectURL(await response.blob())
       const link = document.createElement('a')
-      link.href = url; link.download = 'roundzero-report.pdf'; link.click()
+      link.href = url; link.download = 'dryrun-report.pdf'; link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
     } catch (error) { setMessage(error instanceof Error ? error.message : 'PDF download failed') }
     finally { setBusy(false) }

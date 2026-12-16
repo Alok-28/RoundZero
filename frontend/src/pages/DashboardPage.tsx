@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CheckCircle2, ClipboardList, Gauge, Mic, Plus } from 'lucide-react'
+import CountUp from '../components/reactbits/CountUp/CountUp'
+import Spot from '../components/Spot'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { apiRequest } from '../services/api'
 import { sessionTrend, skillBars, weeklyActivity } from '../services/dashboardData'
@@ -57,17 +60,17 @@ export default function DashboardPage({ token, profile }: { token: string; profi
     <div className="page-head dashboard-head">
       <div><h1 tabIndex={-1}>{name ? `Welcome back, ${name}.` : 'Welcome back.'}</h1>
         <p className="lead">{profile?.target_role ? `Practising for ${profile.target_role}.` : <>Set a target role in <Link to="/settings">Settings</Link> to personalise new sessions.</>}</p></div>
-      <Link className="button primary" to="/interviews/new">Start a practice interview</Link>
+      <Link className="button primary" to="/interviews/new"><Plus aria-hidden="true" />Start a practice interview</Link>
     </div>
     {error && <p role="alert" className="notice error">{error}</p>}
     {!data && !error && <p role="status" className="muted">Loading your dashboard…</p>}
     {data && <div className="dash">
-      <dl className="stat-grid">
-        <div className="stat"><dt>Interviews</dt><dd>{data.total}</dd></div>
-        <div className="stat"><dt>Completed</dt><dd>{completed}</dd></div>
-        <div className="stat"><dt>Assessed answers</dt><dd>{data.progress.assessed_answers}</dd></div>
-        <div className="stat stat-accent"><dt>Coaching average</dt><dd>{data.progress.overall_average === null ? '—' : data.progress.overall_average.toFixed(1)}<small>{data.progress.overall_average === null ? 'No scored answers yet' : 'out of 100'}</small></dd></div>
-      </dl>
+      <div className="stat-grid">
+        <Spot><dl className="stat"><dt><Mic aria-hidden="true" />Interviews</dt><dd><CountUp to={data.total} duration={1} /></dd></dl></Spot>
+        <Spot><dl className="stat"><dt><CheckCircle2 aria-hidden="true" />Completed</dt><dd><CountUp to={completed} duration={1} /></dd></dl></Spot>
+        <Spot><dl className="stat"><dt><ClipboardList aria-hidden="true" />Assessed answers</dt><dd><CountUp to={data.progress.assessed_answers} duration={1} /></dd></dl></Spot>
+        <Spot className="stat-accent"><dl className="stat"><dt><Gauge aria-hidden="true" />Coaching average</dt><dd>{data.progress.overall_average === null ? '—' : <CountUp to={data.progress.overall_average} decimals={1} duration={1.2} />}<small>{data.progress.overall_average === null ? 'No scored answers yet' : 'out of 100'}</small></dd></dl></Spot>
+      </div>
 
       <section className="card dash-trend" aria-labelledby="trend-heading">
         <h2 id="trend-heading">Score by session</h2>

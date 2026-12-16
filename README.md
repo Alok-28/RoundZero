@@ -1,4 +1,6 @@
-# RoundZero AI
+# DryRun
+
+> A free, local-first AI interview coach. Formerly "RoundZero AI"; internal names such as database and package names keep the old identifier.
 
 Local-first AI interview coaching. Practise resume-aware technical, HR and resume interviews by voice or text, get rubric-based feedback grounded in curated sources, and track progress across sessions. Questions, transcription and voice run on your own computer by default; no paid service is needed. Scores are coaching estimates, not hiring decisions.
 

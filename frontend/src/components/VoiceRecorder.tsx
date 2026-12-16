@@ -133,7 +133,7 @@ export default function VoiceRecorder({ sessionId, token, disabled, onTranscript
     {status === 'recording' && <><span role="status" className="recording-dot">Recording…</span><button type="button" onClick={stop}>Stop and transcribe</button><button type="button" onClick={cancel}>Cancel</button></>}
     {status === 'uploading' && <span role="status">{cloud ? 'Transcribing…' : 'Transcribing locally…'}</span>}
     <small>{cloud
-      ? 'Microphone access starts only after you click Record. Your recording is sent to Groq for transcription and is not stored by RoundZero.'
+      ? 'Microphone access starts only after you click Record. Your recording is sent to Groq for transcription and is not stored by DryRun.'
       : 'Microphone access starts only after you click Record. Audio is discarded after transcription.'}</small>
   </div>
 }

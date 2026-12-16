@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, PhoneOff, RotateCw, Send, Trash2 } from 'lucide-react'
 import VoiceRecorder from './VoiceRecorder'
 import QuestionAudioPlayer from './QuestionAudioPlayer'
 import ReportPanel from './ReportPanel'
@@ -184,44 +185,102 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
   const remaining = session?.started_at ? Math.max(0, session.duration_seconds - Math.floor((now - Date.parse(session.started_at)) / 1000)) : null
   const timeLabel = remaining === null ? null : `${Math.floor(remaining / 60).toString().padStart(2, '0')}:${(remaining % 60).toString().padStart(2, '0')}`
 
+  const answeredCount = session?.turns.filter(turn => turn.answer !== null).length ?? 0
+  const stageStatus = !session ? '' : session.status === 'completed' ? 'Interview finished'
+    : busy || session.status === 'processing' ? 'Thinking…'
+    : playing ? 'Speaking'
+    : session.status === 'created' ? 'Ready when you are'
+    : canAnswer ? 'Your turn to answer' : 'Waiting'
+  const modeLabel = (value: string) => value === 'hr' ? 'HR' : value[0].toUpperCase() + value.slice(1)
+
   return <section className="practice-panel" aria-labelledby="practice-heading">
-    <div className="page-head"><h1 id="practice-heading" tabIndex={-1}>Practice session</h1></div>
-    {!session && <div className="cards">
-      <div className="empty-card form"><h2>New session</h2>
+    <div className="page-head"><div>
+      <h1 id="practice-heading" tabIndex={-1}>{session ? session.role : 'Practice session'}</h1>
+      <p className="lead">{session ? `${modeLabel(session.mode)} round · ${session.difficulty} difficulty` : 'Set up a round, then answer out loud or by typing. You can leave and resume any time.'}</p>
+    </div>{session && <button type="button" onClick={close}><ArrowLeft aria-hidden="true" />Back to sessions</button>}</div>
+
+    {!session && <div className="setup-grid">
+      <div className="card form"><h2>New session</h2>
         <label>Target role<input value={role} onChange={event => setRole(event.target.value)} placeholder="Backend developer" /></label>
-        <label>Mode<select value={mode} onChange={event => setMode(event.target.value)}><option value="technical">Technical</option><option value="hr">HR</option><option value="resume">Resume</option></select></label>
-        <label>Difficulty<select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="adaptive">Adaptive</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
-        <label>Target length<select value={duration} onChange={event => setDuration(Number(event.target.value))}><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={1800}>30 minutes</option></select></label>
-        <label>Resume context<select value={resumeId} onChange={event => setResumeId(event.target.value)}><option value="">None — general questions</option>{resumes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        <div className="field-row">
+          <label>Mode<select value={mode} onChange={event => setMode(event.target.value)}><option value="technical">Technical</option><option value="hr">HR</option><option value="resume">Resume</option></select></label>
+          <label>Difficulty<select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="adaptive">Adaptive</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+        </div>
+        <div className="field-row">
+          <label>Target length<select value={duration} onChange={event => setDuration(Number(event.target.value))}><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={1800}>30 minutes</option></select></label>
+          <label>Resume context<select value={resumeId} onChange={event => setResumeId(event.target.value)}><option value="">None — general questions</option>{resumes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        </div>
         <label>Job description<select value={jobId} onChange={event => setJobId(event.target.value)}><option value="">None</option>{jobs.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         {server.cloud_model && <label className="consent">
           <input type="checkbox" checked={cloudConsent} onChange={event => setCloudConsent(event.target.checked)} />
           <span>I agree that my role, selected resume and job context, answers{server.speech_to_text === 'cloud' ? ' and voice recordings' : ''} are sent to Groq, a cloud AI service, to run this interview. They are not used to make hiring decisions.</span>
         </label>}
-        <button type="button" onClick={create} disabled={busy || role.trim().length < 2 || (server.cloud_model && !cloudConsent)}>Start interview</button>
+        <button type="button" className="primary large" onClick={create} disabled={busy || role.trim().length < 2 || (server.cloud_model && !cloudConsent)}>Start interview</button>
       </div>
-      <div className="empty-card form"><h2>Recent sessions</h2>{history.length === 0 ? <p>No interviews yet.</p> : history.map(item => <button type="button" className="history-item" key={item.id} onClick={() => select(item.id)} disabled={busy}>{item.role} · {item.mode} · {item.status}</button>)}</div>
+      <div className="card"><h2>Recent sessions</h2>
+        {history.length === 0 ? <p className="muted empty-note">No interviews yet.</p>
+          : <div className="history-list">{history.map(item => <button type="button" className="history-item" key={item.id} onClick={() => select(item.id)} disabled={busy}>{item.role} · {item.mode} · {item.status}</button>)}</div>}
+      </div>
     </div>}
-    {session && <div className="empty-card form interview-room">
-      <div className="room-header"><div><h2>{session.role}</h2><p>{session.mode} · {session.difficulty} · {session.status} · Question {current?.sequence ?? 0}</p></div><button type="button" onClick={close}>Back to sessions</button></div>
-      <div className="room-status" aria-live="polite"><span className={online ? 'connection-good' : 'connection-bad'}>{online ? '● Connected' : '● Offline — reconnect to continue'}</span>{timeLabel && <span>Target time: <strong>{timeLabel}</strong>{remaining === 0 && ' · target reached'}</span>}</div>
-      {session.status === 'created' && <button type="button" onClick={startCreated} disabled={busy}>Generate first question</button>}
-      {session.turns.some(turn => turn.answer !== null) && <details className="transcript">
-        <summary>Transcript so far ({session.turns.filter(turn => turn.answer !== null).length} answered)</summary>
-        <ol>{session.turns.filter(turn => turn.answer !== null).map(turn => <li key={turn.id}><p className="transcript-q">{turn.question}</p><p className="transcript-a">{turn.answer}</p></li>)}</ol>
-      </details>}
-      {current && <div className="question-card"><span className="eyebrow">Current question</span><p>{current.question}</p><QuestionAudioPlayer key={current.id} sessionId={session.id} questionId={current.id} question={current.question} token={token} disabled={busy || !online} onPlayingChange={setPlaying} serverVoice={server.server_voice} /></div>}
-      {canAnswer && <>
-        {server.speech_to_text !== 'off' && <VoiceRecorder sessionId={session.id} token={token} disabled={busy || playing || !online} onTranscript={onTranscript} onError={setMessage} cloud={server.speech_to_text === 'cloud'} />}
-        <label>Your answer or corrected transcript<textarea value={answer} onChange={event => setAnswer(event.target.value)} placeholder="Type your answer, or record and correct the transcript here." /></label>
-        <button type="button" onClick={submit} disabled={busy || !online || !answer.trim()}>Submit answer</button>
-      </>}
-      {session.status === 'processing' && <p role="status">Generating the next question. Use Reload session to check progress.</p>}
-      {session.status !== 'completed' && <div className="room-actions"><button type="button" onClick={() => open(session.id)} disabled={busy || !online}>Reload session</button><button type="button" onClick={finish} disabled={busy || !online || session.status === 'processing'}>Finish interview</button></div>}
-      {session.status === 'completed' && <p>Session complete. Your answers are saved in interview history.</p>}
-      {session.status === 'completed' && <ReportPanel sessionId={session.id} token={token} />}
-      <button type="button" className="danger-button" onClick={remove} disabled={busy || !online}>Delete this interview and report</button>
-    </div>}
+
+    {session && <>
+      <div className="room">
+        <section className="room-stage" aria-label="Interviewer">
+          <div className="room-top">
+            {session.status !== 'completed' && <span className="live">Live</span>}
+            <span>Question {current?.sequence ?? 0}</span>
+            {timeLabel && <span className="timer"><span className="sr-only">Target time: </span>{timeLabel}{remaining === 0 && ' · target reached'}</span>}
+          </div>
+          <div className="room-persona">
+            <span className={`orb${playing || busy ? ' speaking' : ''}`} aria-hidden="true">DR</span>
+            <strong className="orb-name">DryRun interviewer</strong>
+            <span className="orb-role">{modeLabel(session.mode)} round</span>
+            <span className="stage-status" role="status">{stageStatus}</span>
+          </div>
+          {session.status === 'created' && <button type="button" className="primary" onClick={startCreated} disabled={busy}>Generate first question</button>}
+          {current && session.status !== 'completed' && <section className="room-question question-card" aria-labelledby="current-question-label">
+            <span className="eyebrow" id="current-question-label">Current question</span>
+            <p>{current.question}</p>
+          </section>}
+          {current && session.status !== 'completed' && <div className="room-controls">
+            <QuestionAudioPlayer key={current.id} sessionId={session.id} questionId={current.id} question={current.question} token={token} disabled={busy || !online} onPlayingChange={setPlaying} serverVoice={server.server_voice} />
+            {canAnswer && server.speech_to_text !== 'off' && <VoiceRecorder sessionId={session.id} token={token} disabled={busy || playing || !online} onTranscript={onTranscript} onError={setMessage} cloud={server.speech_to_text === 'cloud'} />}
+          </div>}
+          {session.status !== 'completed' && <button type="button" onClick={finish} disabled={busy || !online || session.status === 'processing'}><PhoneOff aria-hidden="true" />Finish interview</button>}
+        </section>
+
+        <section className="room-panel" aria-label="Transcript and answer">
+          <div className="room-panel-head">
+            <h2>Transcript</h2>
+            <span className={online ? 'connection-good' : 'connection-bad'} aria-live="polite">{online ? '● Connected' : '● Offline — reconnect to continue'}</span>
+          </div>
+          <div className="thread" role="log" aria-label="Interview transcript">
+            {session.turns.length === 0 && <p className="thread-empty">The conversation will appear here.</p>}
+            {session.turns.map(turn => <div key={turn.id} className="turn">
+              <div className="bubble ai"><span className="who">Interviewer · Q{turn.sequence}</span>{turn.question}</div>
+              {turn.answer !== null && <div className="bubble you"><span className="who">You</span>{turn.answer}</div>}
+            </div>)}
+          </div>
+          {canAnswer && <div className="composer">
+            <label>Your answer or corrected transcript<textarea value={answer} onChange={event => setAnswer(event.target.value)} placeholder="Type your answer, or record and correct the transcript here." /></label>
+            <div className="composer-actions">
+              <small>{answeredCount} answered so far</small>
+              <button type="button" className="primary" onClick={submit} disabled={busy || !online || !answer.trim()}><Send aria-hidden="true" />Submit answer</button>
+            </div>
+          </div>}
+          {session.status === 'processing' && <p role="status" className="composer">Generating the next question. Use Reload session to check progress.</p>}
+        </section>
+
+        {session.status === 'completed' && <section className="card room-complete" aria-label="Session results">
+          <p>Session complete. Your answers are saved in interview history.</p>
+          <ReportPanel sessionId={session.id} token={token} />
+        </section>}
+      </div>
+      <div className="room-foot">
+        <div className="room-foot-left">{session.status !== 'completed' && <button type="button" onClick={() => open(session.id)} disabled={busy || !online}><RotateCw aria-hidden="true" />Reload session</button>}</div>
+        <button type="button" className="danger-button" onClick={remove} disabled={busy || !online}><Trash2 aria-hidden="true" />Delete this interview and report</button>
+      </div>
+    </>}
     {busyLabel && <p role="status" className="notice">{busyLabel}</p>}
     {info && <p role="status" className="notice">{info}</p>}
     {message && <p role="alert" className="notice error">{message}</p>}

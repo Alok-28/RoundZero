@@ -13,8 +13,8 @@ function json(body: object, status = 200) {
 describe('public pages', () => {
   it('shows the landing page with a way to start', () => {
     render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
-    expect(screen.getByRole('heading', { level: 1, name: /practise the interview before the interview/i })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /start practising/i })[0]).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('heading', { level: 1, name: /do a dry run of your next interview/i })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /start a free dry run/i })[0]).toHaveAttribute('href', '/login')
     expect(screen.getByRole('heading', { name: /how a session works/i })).toBeInTheDocument()
   })
 
@@ -26,7 +26,7 @@ describe('public pages', () => {
   it('shows the sign in form', () => {
     render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>)
 
-    expect(screen.getByRole('heading', { name: /build confidence/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /welcome to dryrun/i })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /email/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()

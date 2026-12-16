@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import PracticePanel from '../components/PracticePanel'
 import { apiRequest, SLOW_EVENT } from '../services/api'
 import { resetServerConfigForTests } from '../services/serverConfig'
+
+const findCurrentQuestion = async (text: string) => within(await screen.findByRole('region', { name: 'Current question' })).getByText(text)
 
 vi.mock('../components/VoiceRecorder', () => ({ default: ({ cloud }: { cloud?: boolean }) => <p>Recorder ({cloud ? 'cloud' : 'local'})</p> }))
 vi.mock('../components/QuestionAudioPlayer', () => ({ default: ({ serverVoice }: { serverVoice?: boolean }) => <p>Player ({serverVoice ? 'server' : 'browser'} voice)</p> }))
@@ -53,7 +55,7 @@ describe('cloud deployment mode', () => {
     render(<PracticePanel token="t" targetRole="Data analyst" />)
     fireEvent.click(await screen.findByRole('checkbox', { name: /sent to Groq/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Start interview' }))
-    expect(await screen.findByText('Explain SQL joins')).toBeInTheDocument()
+    expect(await findCurrentQuestion('Explain SQL joins')).toBeInTheDocument()
     expect(screen.queryByText(/Recorder/)).not.toBeInTheDocument()
   })
 })

@@ -55,23 +55,23 @@ test('candidate prepares context, practises, gets a report, tracks progress and 
   await page.getByLabel('Resume context').selectOption({ label: 'sample-resume.pdf' })
   await page.getByLabel('Job description').selectOption({ label: 'Backend Engineer' })
   await page.getByRole('button', { name: 'Start interview' }).click()
-  await expect(page.getByText(/How would you find why a query became slow/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Current question' }).getByText(/How would you find why a query became slow/)).toBeVisible()
   await expect(page).toHaveURL(/\/interviews\/[0-9a-f-]{36}$/)
   const interviewUrl = page.url()
 
   const answer = page.getByLabel('Your answer or corrected transcript')
   await answer.fill('I would run EXPLAIN ANALYZE and look for a sequential scan.')
   await page.getByRole('button', { name: 'Submit answer' }).click()
-  await expect(page.getByText(/Which index would you add/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Current question' }).getByText(/Which index would you add/)).toBeVisible()
 
   // Recovery: a full reload restores the session from the database.
   await page.reload()
-  await expect(page.getByText(/Which index would you add/)).toBeVisible()
-  await expect(page.getByText('Transcript so far (1 answered)')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Current question' }).getByText(/Which index would you add/)).toBeVisible()
+  await expect(page.getByText('1 answered so far')).toBeVisible()
 
   await answer.fill('A composite index on customer_id and created_at, accepting slower writes.')
   await page.getByRole('button', { name: 'Submit answer' }).click()
-  await expect(page.getByText(/How would you prove the change helped/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Current question' }).getByText(/How would you prove the change helped/)).toBeVisible()
   await page.getByRole('button', { name: 'Finish interview' }).click()
 
   // Report with evidence and PDF export.
@@ -80,7 +80,7 @@ test('candidate prepares context, practises, gets a report, tracks progress and 
   await expect(page.getByText(/Evidence from your answer/).first()).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download PDF' }).click()
-  expect((await download).suggestedFilename()).toBe('roundzero-report.pdf')
+  expect((await download).suggestedFilename()).toBe('dryrun-report.pdf')
 
   // Progress and dashboard reflect the scored answers.
   await nav(page).getByRole('link', { name: 'Progress & coach' }).click()

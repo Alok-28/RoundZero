@@ -1,6 +1,6 @@
 # Architecture overview
 
-RoundZero is a modular monolith: one React app, one FastAPI process, one PostgreSQL database, and local model runtimes. The database is the source of truth; the API keeps no interview state in memory.
+DryRun (formerly RoundZero) is a modular monolith: one React app, one FastAPI process, one PostgreSQL database, and local model runtimes. The database is the source of truth; the API keeps no interview state in memory.
 
 ```text
 Browser (React + React Router)

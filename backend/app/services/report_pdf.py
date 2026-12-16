@@ -13,7 +13,7 @@ def render_report_pdf(report: ReportView) -> bytes:
     if report.status != "ready":
         raise ValueError("Report is not ready")
     output = io.BytesIO()
-    document = SimpleDocTemplate(output, pagesize=A4, title="RoundZero Interview Report")
+    document = SimpleDocTemplate(output, pagesize=A4, title="DryRun Interview Report")
     styles = getSampleStyleSheet()
     styles["Title"].textColor = colors.HexColor("#35308C")
     body = []
@@ -22,7 +22,7 @@ def render_report_pdf(report: ReportView) -> bytes:
         body.append(Paragraph(escape(value), styles[style]))
         body.append(Spacer(1, 8))
 
-    line("RoundZero AI — Interview Coaching Report", "Title")
+    line("DryRun — Interview Coaching Report", "Title")
     line("Practice feedback only. Scores are coaching estimates, not hiring decisions.")
     line(f"Overall score: {report.overall_score:.1f}/100 ({report.sample_count} assessed answers)" if report.overall_score is not None else "Overall score: insufficient evidence")
     line(report.summary)
