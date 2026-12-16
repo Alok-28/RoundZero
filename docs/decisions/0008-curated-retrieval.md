@@ -1,0 +1,7 @@
+# Day 8: curated local retrieval
+
+`knowledge_base/curated_notes.json` contains original short notes linked to official Python, PostgreSQL and scikit-learn documentation. Each chunk stores its source URL, title, license label, topic, content hash, embedding model ID and 384-dimensional vector. Source text is treated as untrusted context in later prompts. The ingestion script validates metadata, chunks longer notes with overlap, embeds in batches and skips existing hashes. No external URL is fetched from the notes or user input during ingestion.
+
+`all-MiniLM-L6-v2` runs locally on CPU through sentence-transformers. The model files live in the ignored `.models/embeddings` cache. Retrieval uses topic-filtered exact pgvector cosine ordering, caps results at six, and drops matches farther than 0.55. No HNSW index is added because eight notes do not justify an approximate index. On a small smoke set, relevant Python and SQL prompts scored about 0.39 distance; an unrelated SQL prompt scored 1.00 and was filtered. This threshold needs tuning against labeled examples before feedback claims rely on it.
+
+The table has RLS enabled with no client policy; backend SQL is responsible for controlled access. It contains only curated public-reference notes, no resumes or transcripts. Day 9 will validate any source IDs against retrieved chunks before citing them. Current ingestion is a setup command, not an automatic web crawler or scheduled refresh.

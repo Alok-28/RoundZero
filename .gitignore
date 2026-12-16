@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.cache/
+backend/.env
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Local configuration and data
+.env
+.env.*.local
+!.env.example
+*.sqlite3
+uploads/
+models/
+.models/
+.tmp/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test and type-check artifacts
+.coverage
+.coverage.*
+coverage.xml
+.mypy_cache/
+
+# Local preview scratch
+.tmp-preview/
+
+# Playwright output
+frontend/test-results/
+frontend/playwright-report/
+
+# Files saved by the Claude app
+Claude outputs/

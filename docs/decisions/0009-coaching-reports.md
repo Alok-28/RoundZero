@@ -1,0 +1,9 @@
+# Day 9: coaching reports
+
+Completed interviews generate a report on first authorized read. The API claims a pending row in a short transaction, runs retrieval and evaluation outside the transaction, then persists all per-turn evaluations and the summary together. A concurrent read sees `pending`; a failed run stays `failed` until the user retries. Reports are scoped through the owning interview session. PDF generation occurs in memory from the saved report and uses the BSD-licensed open-source ReportLab toolkit.
+
+Technical answers retrieve up to five topic-matched curated notes. Source IDs in model output must belong to those retrieved notes; quotes must be exact substrings of the submitted answer. The server calculates weighted rubric scores rather than trusting a model-supplied overall number. Technical dimensions use accuracy 40%, relevance 25%, completeness 25%, clarity 10%. HR and resume answers use relevance 30%, STAR 30%, specificity 25%, clarity 15%. Missing dimensions are excluded from the denominator; accuracy is unassessed when no source is cited. If the model supplies no exact answer quote, all dimensions and that question's score are withheld. Overall score is the mean of valid question scores.
+
+The current Qwen2.5 3B model produced useful written feedback in a synthetic SQL smoke test but sometimes omitted quote evidence and dimensions, so some reports may be unscored. These values are coaching estimates, not hiring decisions. No labeled human comparison or calibration has been completed. Reports store feedback, quote snippets and scores; no raw audio is retained. The PDF endpoint sends `no-store`, and raw answer text is not included in the PDF.
+
+The right-side preview uses `127.0.0.1` while earlier API CORS configuration allowed only `localhost`. Both local origins are now listed explicitly; an HTTP preflight from the preview origin returned 200. No public origins were added.

@@ -1,0 +1,14 @@
+# Keep secrets, local environments, model weights and caches out of the build context.
+.venv/
+.models/
+.tmp/
+.env
+.env.*
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+coverage.xml
+*.egg-info/
+tests/

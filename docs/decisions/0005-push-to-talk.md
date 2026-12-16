@@ -1,0 +1,8 @@
+# Day 5 push-to-talk transcription
+
+- Browser `MediaRecorder` starts only after the user clicks Record and grants microphone permission. Recording stops at 119 seconds; the UI supports Stop, Cancel, denial, unsupported browsers, upload errors, and text input at all times.
+- The audio upload requires an owned active interview and explicit `consent=true`. It accepts common browser audio MIME types, caps uploads at 10 MB, and returns only a transcript with the question ID and session version. It does not submit an interview answer.
+- PyAV uses bundled FFmpeg libraries to decode compressed browser audio to mono 16 kHz PCM. Decoding is streamed through a resampler and rejects over 120 seconds before passing samples to Faster-Whisper. FastAPI may spool multipart data to a temporary file; it is closed after the bounded read. No raw audio is written to application storage or the database.
+- Faster-Whisper `base.en` runs on CPU with `int8` compute and is loaded once per process into an ignored local model cache. A nonblocking semaphore limits concurrent decoding/transcription. A 180-second timeout returns 503; the semaphore remains held until the underlying worker exits.
+- The frontend puts returned text into an editable answer field and requires a separate Submit action. A mismatched question ID or session version is rejected so late transcripts do not overwrite a newer answer.
+- The synthetic WAV smoke check validates the local English pipeline. Actual microphone permissions and browser-specific WebM/Opus encoding still need a manual browser check. Spoken question output is the next milestone.

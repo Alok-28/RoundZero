@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: roundzero_ci
+          POSTGRES_USER: roundzero
+          POSTGRES_PASSWORD: roundzero_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U roundzero -d roundzero_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      # Disposable CI database only. No Supabase, Ollama, Groq or other credentials are used.
+      DATABASE_URL: postgresql+psycopg://roundzero:roundzero_ci_only@localhost:5432/roundzero_ci
+      PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+      PYTHONPATH: .
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/pyproject.toml
+            backend/constraints.txt
+      - name: Install (pinned by constraints.txt)
+        run: python -m pip install -c constraints.txt -e ".[dev]"
+      - name: Lint
+        run: python -m ruff check app tests migrations scripts
+      - name: Type check
+        run: python -m mypy
+      - name: Migrations apply, roll back and re-apply
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+      - name: Schema and RLS check
+        run: python scripts/check_schema.py
+      - name: Tests with database integration and coverage
+        env:
+          ROUNDZERO_RUN_DB_TESTS: "1"
+          # Report API/PDF integration uses an explicitly mocked evaluator and the CI database.
+          ROUNDZERO_RUN_REAL_REPORT_TESTS: "1"
+        run: python -m pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=75
+      - name: API load harness smoke (mocked inference, not a benchmark result)
+        run: python scripts/benchmark/api_load.py --levels 1,2 --answers 2 --rounds 1 --no-write
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    # Primary user journey in Chromium: real UI, API and PostgreSQL; auth and models mocked
+    # by backend/scripts/e2e/e2e_app.py (guarded, local database only).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: roundzero_e2e
+          POSTGRES_USER: roundzero
+          POSTGRES_PASSWORD: roundzero_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U roundzero -d roundzero_e2e"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://roundzero:roundzero_ci_only@localhost:5432/roundzero_e2e
+      PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+      E2E_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/pyproject.toml
+            backend/constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend and migrate
+        working-directory: backend
+        run: |
+          python -m pip install -c constraints.txt -e .
+          alembic upgrade head
+      - name: Install frontend and Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run journey
+        working-directory: frontend
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: frontend/test-results
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - name: Build images
+        run: docker compose build

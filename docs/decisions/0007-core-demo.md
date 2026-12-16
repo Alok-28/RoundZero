@@ -1,0 +1,5 @@
+# Day 7: core interview demo
+
+The main acceptance path is exercised by one opt-in integration test with real Ollama question generation, Kokoro question audio, Faster-Whisper transcription, and PostgreSQL persistence. Only authentication is replaced with a disposable test identity, so the test can run without storing a person's login credentials. The test confirms that transcription stays editable until submitted, recovery and history reflect durable state, and a second identity cannot read the session or synthesize its question. It deletes its temporary profile and dependent records afterward.
+
+The frontend recovery component test covers opening a saved session from history and finishing it. The live preview can be opened at `http://127.0.0.1:5173/`; a full browser journey needs a confirmed Supabase test account. Browser microphone permission and audible playback were not verified by the automated integration test. Day 8 can begin after a user-facing browser run, while the API core path is demonstrated.

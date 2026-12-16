@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "label": "voice-sandbox",
+    "recorded_at": "2026-12-15 11:54 UTC",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "python": "3.12.16",
+    "runs": 5
+  },
+  "stages": [
+    {
+      "stage": "STT (Faster-Whisper)",
+      "cold_s": 3.426467721999984,
+      "warm_runs": 5,
+      "warm_p50_s": 0.8014578139999458,
+      "warm_p95_s": 0.8116488954000033,
+      "warm_max_s": 0.8120378950000031,
+      "model": "base.en",
+      "audio_s": 4.52,
+      "real_time_factor_p50": 0.177
+    },
+    {
+      "stage": "TTS (Kokoro)",
+      "cold_s": 7.802335143999926,
+      "warm_runs": 5,
+      "warm_p50_s": 3.2626522439999235,
+      "warm_p95_s": 3.3729430991999836,
+      "warm_max_s": 3.389001291999989,
+      "voice": "af_sarah",
+      "speech_s": 5.76,
+      "real_time_factor_p50": 0.567
+    }
+  ]
+}

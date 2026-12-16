@@ -1,0 +1,7 @@
+# Day 10: progress and coach plan
+
+The report finalization transaction also materializes one `skill_progress` row per assessed topic and one `study_plans` row for the session. A score is included only when the Day 9 evaluator supplied verifiable quote evidence. Per-skill session scores are averages of that session's scored answers. Historical averages weight each session point by its assessed-answer count. This avoids presenting unscored answers as zero or fabricating a trend.
+
+Recurring gaps are normalized by case and whitespace and counted across distinct scored sessions, so a concept repeated twice in one session is not called recurring. The latest plan prioritizes those gaps, then other missing concepts from the latest report, up to three actions. It links a curated source only when that source ID was validated in the report. If no answer was scored, the plan has no tasks and recommends another specific, verifiable attempt. Recommendations are simple deterministic text; no new model call or paid service is introduced.
+
+`GET /progress` and `GET /coach/plan` filter by the verified user ID. The new tables have RLS enabled and cascade with their owning profile/session. Existing ready reports are synchronized by the idempotent `scripts/backfill_progress.py` setup command. This is coaching history, not a measure of employability. Human calibration and larger retrieval coverage remain open.

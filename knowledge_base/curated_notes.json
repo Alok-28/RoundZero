@@ -1,0 +1,58 @@
+[
+  {
+    "title": "Python data model and mutable defaults",
+    "source_url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
+    "license": "PSF License 2.0; original RoundZero notes",
+    "topic": "python",
+    "content": "A Python function's default argument expression is evaluated when the function is defined. A mutable default list or dictionary can therefore retain changes between calls. Use None as a sentinel and create a fresh container inside the function when callers should not share state. This behavior is useful for intentional caching only when it is explicit and documented. In an interview answer, distinguish definition time from call time and explain how a test with two successive calls reveals the shared object."
+  },
+  {
+    "title": "Python exceptions and context managers",
+    "source_url": "https://docs.python.org/3/tutorial/errors.html",
+    "license": "PSF License 2.0; original RoundZero notes",
+    "topic": "python",
+    "content": "Catch specific Python exceptions when a program can recover, and let unexpected failures surface with useful context. A finally block runs during normal return and exception propagation, making it suitable for cleanup. A context manager places resource acquisition and release around a block; with is preferable for files and transactions because cleanup occurs even when the body raises. Avoid blanket exception handlers that hide programming errors. A strong explanation names the failure mode, the recovery action, and what information should be logged without recording sensitive input."
+  },
+  {
+    "title": "SQL indexes and query plans",
+    "source_url": "https://www.postgresql.org/docs/current/indexes.html",
+    "license": "PostgreSQL License; original RoundZero notes",
+    "topic": "sql",
+    "content": "An index can reduce the rows a database must inspect for selective predicates, joins, and ordered results, but it adds write and storage cost. The optimizer may choose a sequential scan when an index would not help enough. For a slow query, inspect EXPLAIN ANALYZE, actual versus estimated row counts, filter selectivity, join strategy, and sort or I/O time before changing indexes. A composite index's column order should follow the workload, including equality and range predicates. Verify the change with representative data and compare execution plans and latency rather than assuming that every query needs an index."
+  },
+  {
+    "title": "SQL transactions and isolation",
+    "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "license": "PostgreSQL License; original RoundZero notes",
+    "topic": "sql",
+    "content": "A transaction groups statements into one unit that commits or rolls back. Isolation determines which concurrent changes each statement may observe. PostgreSQL Read Committed starts each command with a fresh snapshot, so two reads in one transaction may see different committed data. Stronger isolation can prevent more anomalies but may require retries when transactions conflict. Choose a level based on the invariant being protected, keep transactions short, and use constraints or row locks where they express the rule directly. Explain how a concurrent test would expose the anomaly."
+  },
+  {
+    "title": "Binary search and invariants",
+    "source_url": "https://docs.python.org/3/library/bisect.html",
+    "license": "PSF License 2.0; original RoundZero notes",
+    "topic": "dsa",
+    "content": "Binary search repeatedly narrows a sorted search interval by comparing a midpoint with the target. State the invariant first: if the target exists, it remains inside the current interval. Each step discards a half that cannot contain it, giving logarithmic comparisons. A correct implementation must define inclusive or half-open bounds consistently and show why the loop terminates. Insertion into a Python list remains linear because elements shift, even though bisect finds the insertion position logarithmically. Test empty input, duplicates, first and last positions, and values outside the range."
+  },
+  {
+    "title": "Sorting stability and key functions",
+    "source_url": "https://docs.python.org/3/howto/sorting.html",
+    "license": "PSF License 2.0; original RoundZero notes",
+    "topic": "dsa",
+    "content": "A stable sort keeps the original order of records whose keys compare equal. This enables multi-stage sorting: sort by a secondary key, then by the primary key, and equal primary groups retain the secondary order. Python's sorted returns a new list, while list.sort changes the list in place. A key function computes a comparison value for each record and is clearer than a custom comparator for many tasks. Discuss time and memory trade-offs separately from the algorithmic ordering guarantee, and use tests with duplicate keys."
+  },
+  {
+    "title": "Machine learning train and test split",
+    "source_url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+    "license": "BSD-3-Clause; original RoundZero notes",
+    "topic": "ai_ml",
+    "content": "A held-out test set estimates performance on examples the model did not use during training or tuning. Data leakage happens when information from the test set influences preprocessing, feature selection, or fitting. Split data before learning transformations, and fit preprocessing only on the training fold. A pipeline helps apply the same learned transformation to validation data without refitting on it. For time-dependent or grouped records, choose a split that matches future use and prevents related examples appearing on both sides. Report the metric and sample definition so the estimate has context."
+  },
+  {
+    "title": "Precision recall and class imbalance",
+    "source_url": "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures",
+    "license": "BSD-3-Clause; original RoundZero notes",
+    "topic": "ai_ml",
+    "content": "Precision asks what fraction of predicted positive cases were correct. Recall asks what fraction of actual positive cases were found. A classifier can achieve high accuracy on an imbalanced dataset by predicting the majority class while missing important positive cases. Choose a metric from the cost of false positives and false negatives, then tune the decision threshold on validation data rather than the final test set. Inspect a confusion matrix and per-class counts because a single aggregate number can hide weak performance on the class that matters."
+  }
+]
