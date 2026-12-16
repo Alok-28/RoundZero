@@ -15,13 +15,15 @@ type Props = {
   disabled?: boolean
   onTranscript: (result: Transcript) => void
   onError: (message: string) => void
+  /** True when the server sends audio to a cloud speech service (Groq). */
+  cloud?: boolean
 }
 
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024
 const MAX_RECORDING_MS = 119_000
 const MIME_OPTIONS = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm']
 
-export default function VoiceRecorder({ sessionId, token, disabled, onTranscript, onError }: Props) {
+export default function VoiceRecorder({ sessionId, token, disabled, onTranscript, onError, cloud = false }: Props) {
   const [status, setStatus] = useState<'idle' | 'recording' | 'uploading'>('idle')
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -129,7 +131,9 @@ export default function VoiceRecorder({ sessionId, token, disabled, onTranscript
   return <div className="voice-controls" aria-label="Voice answer controls">
     {status === 'idle' && <button type="button" onClick={() => void start()} disabled={disabled}>Record answer</button>}
     {status === 'recording' && <><span role="status" className="recording-dot">Recording…</span><button type="button" onClick={stop}>Stop and transcribe</button><button type="button" onClick={cancel}>Cancel</button></>}
-    {status === 'uploading' && <span role="status">Transcribing locally…</span>}
-    <small>Microphone access starts only after you click Record. Audio is discarded after transcription.</small>
+    {status === 'uploading' && <span role="status">{cloud ? 'Transcribing…' : 'Transcribing locally…'}</span>}
+    <small>{cloud
+      ? 'Microphone access starts only after you click Record. Your recording is sent to Groq for transcription and is not stored by RoundZero.'
+      : 'Microphone access starts only after you click Record. Audio is discarded after transcription.'}</small>
   </div>
 }

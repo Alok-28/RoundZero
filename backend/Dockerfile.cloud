@@ -1,0 +1,30 @@
+# Low-memory API image for free cloud hosts (about 512 MB RAM), e.g. Render or Railway.
+# Runs in cloud mode: set LLM_PROVIDER=groq, STT_BACKEND=groq, TTS_BACKEND=browser and
+# RETRIEVAL_BACKEND=keyword (see docs/deployment-render.md). The local image is ./Dockerfile.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    PIP_NO_CACHE_DIR=1 \
+    LLM_PROVIDER=groq \
+    STT_BACKEND=groq \
+    TTS_BACKEND=browser \
+    RETRIEVAL_BACKEND=keyword
+
+WORKDIR /app
+COPY requirements-cloud.txt constraints.txt ./
+RUN pip install -r requirements-cloud.txt -c constraints.txt
+
+COPY app ./app
+COPY migrations ./migrations
+COPY alembic.ini ./
+
+RUN useradd --create-home --uid 10001 roundzero
+USER roundzero
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/api/v1/health/live', timeout=4)"
+# One worker keeps memory low. Migrations are idempotent and run before the API starts.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]

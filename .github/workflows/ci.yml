@@ -151,3 +151,5 @@ jobs:
           docker compose config --quiet
       - name: Build images
         run: docker compose build
+      - name: Build low-memory cloud image
+        run: docker build -f backend/Dockerfile.cloud -t roundzero-api-cloud backend

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiFetch, ApiError } from '../services/api'
 
-type Props = { sessionId: string; questionId: string; question: string; token: string; disabled?: boolean; onPlayingChange?: (playing: boolean) => void }
+type Props = { sessionId: string; questionId: string; question: string; token: string; disabled?: boolean; onPlayingChange?: (playing: boolean) => void; serverVoice?: boolean }
 
-export default function QuestionAudioPlayer({ sessionId, questionId, question, token, disabled, onPlayingChange }: Props) {
+export default function QuestionAudioPlayer({ sessionId, questionId, question, token, disabled, onPlayingChange, serverVoice = true }: Props) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'playing'>('idle')
   const [message, setMessage] = useState('')
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -30,13 +30,13 @@ export default function QuestionAudioPlayer({ sessionId, questionId, question, t
     onPlayingChange?.(false)
   }, [sessionId, questionId, onPlayingChange])
 
-  function browserFallback() {
+  function browserFallback(intended = false) {
     if (!('speechSynthesis' in window)) {
       setMessage('Voice playback unavailable. Read the question on screen.')
       setStatus('idle')
       return
     }
-    setMessage('Local voice unavailable; using browser voice.')
+    setMessage(intended ? "Using your browser's voice." : 'Local voice unavailable; using browser voice.')
     const utterance = new SpeechSynthesisUtterance(question)
     utterance.lang = 'en-US'
     utterance.onend = () => { setStatus('idle'); onPlayingChange?.(false) }
@@ -49,6 +49,7 @@ export default function QuestionAudioPlayer({ sessionId, questionId, question, t
   async function play() {
     setMessage('')
     setStatus('loading')
+    if (!serverVoice) { browserFallback(true); return }
     const controller = new AbortController()
     abortRef.current = controller
     try {

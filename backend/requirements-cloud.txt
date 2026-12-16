@@ -1,0 +1,17 @@
+# Dependencies for the low-memory cloud image (Dockerfile.cloud). Install with -c constraints.txt.
+# Leaves out faster-whisper, kokoro-onnx and sentence-transformers (PyTorch): in cloud mode
+# speech-to-text and questions use Groq, the browser speaks questions, and retrieval uses
+# PostgreSQL full-text search. Keep in step with pyproject.toml (tests/test_cloud_mode.py checks).
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+httpx==0.29.0
+python-multipart==0.0.34
+pymupdf==1.28.2
+langgraph==1.3.3
+reportlab==5.1.3
+av==18.1.1
+numpy==2.4.6

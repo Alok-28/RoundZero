@@ -89,6 +89,9 @@ async def run_session(base_url: str, stats: LevelStats, answers: int, duration: 
             created = await call(client, stats, "create", "POST", "/api/v1/interviews", json={
                 "role": "Backend developer", "mode": "technical", "difficulty": "adaptive",
                 "duration_seconds": duration,
+                # Inference is mocked, so nothing leaves the machine; consent is sent so the
+                # harness also works against a server configured for a cloud model.
+                "allow_cloud_processing": True,
             })
             created.raise_for_status()
             session_id = created.json()["id"]

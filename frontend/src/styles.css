@@ -309,3 +309,7 @@ footer span { padding: 0 5px; }
   .session-list li { grid-template-columns: 1fr auto; }
   .session-list li .muted { grid-column: 1; grid-row: 2; }
 }
+
+/* Cloud-processing consent on the new-session form */
+.form label.consent { flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-2); font-weight: 400; line-height: 1.5; }
+.form label.consent input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent); }

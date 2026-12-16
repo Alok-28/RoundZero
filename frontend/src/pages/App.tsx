@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { apiRequest, BUSY_EVENT, SESSION_EXPIRED_EVENT } from '../services/api'
+import { apiRequest, BUSY_EVENT, SESSION_EXPIRED_EVENT, SLOW_EVENT } from '../services/api'
 import { applyTheme, readTheme, type ThemeChoice } from '../services/theme'
 import type { Profile } from '../services/types'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -74,6 +74,7 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeChoice>(readTheme)
   const [notice, setNotice] = useState('')
   const [modelsBusy, setModelsBusy] = useState(false)
+  const [slow, setSlow] = useState(false)
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const firstRender = useRef(true)
@@ -90,9 +91,11 @@ export default function App() {
   useEffect(() => {
     const expired = () => signOut('Your sign-in has expired. Please sign in again.')
     const busy = (event: Event) => setModelsBusy(Boolean((event as CustomEvent<{ busy: boolean }>).detail?.busy))
+    const slowChange = (event: Event) => setSlow(((event as CustomEvent<{ slow: number }>).detail?.slow ?? 0) > 0)
     window.addEventListener(SESSION_EXPIRED_EVENT, expired)
     window.addEventListener(BUSY_EVENT, busy)
-    return () => { window.removeEventListener(SESSION_EXPIRED_EVENT, expired); window.removeEventListener(BUSY_EVENT, busy) }
+    window.addEventListener(SLOW_EVENT, slowChange)
+    return () => { window.removeEventListener(SESSION_EXPIRED_EVENT, expired); window.removeEventListener(BUSY_EVENT, busy); window.removeEventListener(SLOW_EVENT, slowChange) }
   }, [])
 
   // Move keyboard and screen-reader focus to the new page's heading after client-side navigation.
@@ -123,7 +126,8 @@ export default function App() {
         {token && <button type="button" className="ghost" onClick={() => signOut()}>Sign out</button>}
       </div>
     </header>
-    {modelsBusy && <p role="status" className="busy-banner">The local AI is busy with another request. Waiting for a free slot…</p>}
+    {modelsBusy && <p role="status" className="busy-banner">The AI is busy with another request. Waiting for a free slot…</p>}
+    {slow && !modelsBusy && <p role="status" className="busy-banner">Still working… If the server was asleep, the first request can take up to a minute.</p>}
     <main id="main" ref={mainRef} tabIndex={-1}>
       {!token ? <Routes>
         <Route path="/" element={<LandingPage />} />

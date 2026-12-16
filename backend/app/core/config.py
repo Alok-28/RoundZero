@@ -19,12 +19,19 @@ class Settings(BaseSettings):
     stt_language: str = "en"
     max_concurrent_stt: int = 1
     stt_timeout_seconds: int = 180
-    tts_backend: str = "kokoro"
+    tts_backend: str = "kokoro"  # kokoro | browser (the client speaks questions itself)
+    stt_backend: str = "local"  # local (Faster-Whisper) | groq (cloud, needs session consent) | off
+    groq_stt_model: str = "whisper-large-v3-turbo"
+    retrieval_backend: str = "embeddings"  # embeddings (pgvector + MiniLM) | keyword (PostgreSQL full text) | off
     tts_voice: str = "af_sarah"
     tts_timeout_seconds: int = 120
     max_concurrent_tts: int = 1
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     rag_max_distance: float = 0.55
+
+    @property
+    def uses_cloud_llm(self) -> bool:
+        return self.llm_provider != "ollama"
 
     @property
     def allowed_origins(self) -> list[str]:

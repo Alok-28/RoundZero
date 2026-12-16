@@ -12,7 +12,8 @@ The API alone used about 280 MB RSS in the benchmark. Local voice and retrieval 
 |---|---|---|
 | **Local demo (Docker Compose or two terminals)** | **Yes: recommended** | Full feature set, no cost, data stays on the machine. Record the demo video from this setup. |
 | Frontend on Vercel Hobby, API local | Partly | The static build deploys, but browsers call `localhost:8000`, so the API must run on the viewer's machine. Hobby is limited to personal, non-commercial use, so it suits a portfolio, not a product. |
-| Render free web service for the API | No | 512 MB RAM and 0.1 CPU are below the model requirements. Free services sleep after 15 idle minutes, take about a minute to wake, and lose local files. The free database expires after 30 days. |
+| Render free web service for the API, **cloud mode** | **Yes, with trade-offs**: see [deployment-render.md](deployment-render.md). Groq replaces the local models, the browser speaks questions, keyword search replaces embeddings, and consent is required. |
+| Render free web service with the local models | No | 512 MB RAM and 0.1 CPU are below the model requirements. Free services sleep after 15 idle minutes, take about a minute to wake, and lose local files. The free database expires after 30 days. |
 | Hugging Face Spaces (Docker) | No longer free | The docs still list a free 2 vCPU / 16 GB CPU Basic tier. Since mid-2026, however, staff say compute (Docker or Gradio) Spaces need a paid plan. |
 | Text-only cloud mode (API on a small free host + Groq free quota) | Untested | Would drop local voice and embeddings and needs explicit cloud-processing consent for every session. Not built; treat it as future work. |
 

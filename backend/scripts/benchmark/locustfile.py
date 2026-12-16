@@ -21,6 +21,7 @@ class InterviewCandidate(HttpUser):
     def interview_session(self) -> None:
         created = self.client.post("/api/v1/interviews", json={
             "role": "Backend developer", "mode": "technical", "difficulty": "adaptive", "duration_seconds": 900,
+            "allow_cloud_processing": True,  # mocked inference; needed when the server is in cloud mode
         }, name="create")
         if created.status_code != 201:
             return

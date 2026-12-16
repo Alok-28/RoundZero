@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+import re
 from functools import lru_cache
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -116,6 +117,11 @@ def retrieve(query: str, topic: str, limit: int = 5, max_distance: float | None 
         raise ValueError("Query must be 1–2000 characters")
     if topic not in TOPICS or not 1 <= limit <= 6:
         raise ValueError("Invalid retrieval topic or limit")
+    backend = get_settings().retrieval_backend
+    if backend == "off":
+        return []
+    if backend == "keyword":
+        return retrieve_keyword(query, topic, limit)
     threshold = get_settings().rag_max_distance if max_distance is None else max_distance
     if not 0 <= threshold <= 2:
         raise ValueError("Invalid distance threshold")
@@ -129,3 +135,39 @@ def retrieve(query: str, topic: str, limit: int = 5, max_distance: float | None 
             {"query_vector": vector, "topic": topic, "model_id": get_settings().embedding_model, "limit": limit},
         ).mappings().all()
     return [RetrievedChunk.model_validate(dict(row)) for row in rows if row["distance"] <= threshold]
+
+
+KEYWORD_STOPWORDS = {"the", "and", "for", "are", "how", "why", "you", "its", "can", "was", "what", "when", "where",
+                     "which", "would", "could", "should", "about", "their", "there", "your", "with", "from",
+                     "that", "this", "have", "does", "into", "explain", "describe", "tell"}
+
+
+def keyword_terms(query: str, limit: int = 12) -> list[str]:
+    """Distinct lowercase words of 3+ letters, safe to place in a tsquery."""
+    terms: list[str] = []
+    for word in re.findall(r"[a-z][a-z0-9]{2,}", query.lower()):
+        if word not in KEYWORD_STOPWORDS and word not in terms:
+            terms.append(word)
+    return terms[:limit]
+
+
+def retrieve_keyword(query: str, topic: str, limit: int = 5) -> list[RetrievedChunk]:
+    """Low-memory retrieval for small cloud hosts: PostgreSQL full-text match over the same notes.
+
+    Any shared term counts (OR query), ranked by ts_rank_cd; chunks with no shared term are not
+    returned, so weak evidence still yields no citation. `distance` is 1 / (1 + rank).
+    """
+    terms = keyword_terms(query)
+    if not terms:
+        return []
+    with get_engine().connect() as db:
+        rows = db.execute(
+            text("""SELECT id,title,source_url,license,topic,content,
+                       1.0 / (1.0 + ts_rank_cd(to_tsvector('english', title || ' ' || content), q)) AS distance
+                FROM knowledge_chunks, to_tsquery('english', :query) AS q
+                WHERE topic=:topic AND to_tsvector('english', title || ' ' || content) @@ q
+                ORDER BY distance LIMIT :limit"""),
+            {"query": " | ".join(terms), "topic": topic, "limit": limit},
+        ).mappings().all()
+    return [RetrievedChunk.model_validate(dict(row)) for row in rows]
+

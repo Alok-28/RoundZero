@@ -3,11 +3,14 @@ import threading
 import wave
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-from kokoro_onnx import Kokoro
 
 from app.core.config import get_settings
+
+if TYPE_CHECKING:  # Imported lazily so cloud deployments need not install Kokoro.
+    from kokoro_onnx import Kokoro
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / ".models" / "kokoro"
 MODEL_PATH = MODEL_DIR / "kokoro-v1.0.onnx"
@@ -22,10 +25,12 @@ class SpeechSynthesisUnavailable(Exception):
 
 
 @lru_cache(maxsize=1)
-def load_synthesizer() -> Kokoro:
+def load_synthesizer() -> "Kokoro":
     if not MODEL_PATH.is_file() or not VOICES_PATH.is_file():
         raise SpeechSynthesisUnavailable("Local voice model is not installed")
     try:
+        from kokoro_onnx import Kokoro
+
         return Kokoro(str(MODEL_PATH), str(VOICES_PATH))
     except Exception as exc:
         raise SpeechSynthesisUnavailable("Local voice model could not load") from exc

@@ -88,6 +88,8 @@ async def transcribe_answer(
         raise HTTPException(status_code=415, detail="Unsupported audio format")
 
     session = await asyncio.to_thread(get_interview, session_id, user_id)
+    if get_settings().stt_backend == "groq" and not session.allow_cloud_processing:
+        raise HTTPException(status_code=403, detail="This session has no consent for cloud speech recognition")
     if session.status != "active" or not session.turns or session.turns[-1].answer is not None:
         raise HTTPException(status_code=409, detail="No active question to transcribe")
     if not STT_GATE.acquire(blocking=False):

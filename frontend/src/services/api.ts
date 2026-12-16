@@ -5,6 +5,16 @@ export const SESSION_EXPIRED_EVENT = 'roundzero:session-expired'
 /** Fired with `{ detail: { busy: boolean } }` while a request waits on busy local models. */
 export const BUSY_EVENT = 'roundzero:busy'
 
+/** Fired with `{ detail: { slow: number } }`: how many requests have been waiting longer than SLOW_AFTER_MS. */
+export const SLOW_EVENT = 'roundzero:slow'
+const SLOW_AFTER_MS = 8_000
+let slowRequests = 0
+
+function announceSlow(change: 1 | -1) {
+  slowRequests = Math.max(0, slowRequests + change)
+  window.dispatchEvent(new CustomEvent(SLOW_EVENT, { detail: { slow: slowRequests } }))
+}
+
 const MAX_BUSY_WAIT_MS = 60_000
 const MAX_RETRY_DELAY_MS = 8_000
 
@@ -36,6 +46,9 @@ export async function apiFetch(path: string, token: string, init: RequestInit = 
   headers.set('Authorization', `Bearer ${token}`)
   const started = Date.now()
   let attempt = 0
+  let markedSlow = false
+  // A free-tier server that went to sleep can take about a minute to answer its first request.
+  const slowTimer = window.setTimeout(() => { markedSlow = true; announceSlow(1) }, SLOW_AFTER_MS)
   try {
     for (;;) {
       const response = await fetch(`${apiBase}/api/v1${path}`, { ...init, headers })
@@ -51,6 +64,8 @@ export async function apiFetch(path: string, token: string, init: RequestInit = 
       await sleep(delay, init.signal)
     }
   } finally {
+    window.clearTimeout(slowTimer)
+    if (markedSlow) announceSlow(-1)
     if (attempt > 0) announceBusy(false)
   }
 }

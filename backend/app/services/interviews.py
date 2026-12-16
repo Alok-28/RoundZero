@@ -104,6 +104,11 @@ def _candidate_context(db: Connection, payload: InterviewCreate, user_id: UUID) 
 
 
 def create_interview(payload: InterviewCreate, user_id: UUID) -> InterviewView:
+    if get_settings().uses_cloud_llm and not payload.allow_cloud_processing:
+        raise HTTPException(
+            status_code=422,
+            detail="This server uses a cloud AI model. Agree to cloud processing to start an interview.",
+        )
     session_id = uuid4()
     with get_engine().begin() as db:
         db.execute(text("INSERT INTO profiles (id) VALUES (:id) ON CONFLICT DO NOTHING"), {"id": user_id})

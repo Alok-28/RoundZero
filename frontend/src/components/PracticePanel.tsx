@@ -3,6 +3,7 @@ import VoiceRecorder from './VoiceRecorder'
 import QuestionAudioPlayer from './QuestionAudioPlayer'
 import ReportPanel from './ReportPanel'
 import { ApiError, apiRequest } from '../services/api'
+import { LOCAL_CONFIG, useServerConfig } from '../services/serverConfig'
 
 type Turn = {
   id: string
@@ -48,6 +49,8 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
   const [busy, setBusy] = useState(false)
   const [busyLabel, setBusyLabel] = useState('')
   const [info, setInfo] = useState('')
+  const [cloudConsent, setCloudConsent] = useState(false)
+  const server = useServerConfig() ?? LOCAL_CONFIG
   const [resumeId, setResumeId] = useState('')
   const [jobId, setJobId] = useState('')
   const [resumes, setResumes] = useState<ContextOption[]>([])
@@ -102,7 +105,7 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
   function create() { void perform(async () => {
     const created = await apiRequest<Interview>('/interviews', token, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: role.trim(), mode, difficulty, duration_seconds: duration, resume_id: resumeId || null, jd_id: jobId || null }),
+      body: JSON.stringify({ role: role.trim(), mode, difficulty, duration_seconds: duration, resume_id: resumeId || null, jd_id: jobId || null, allow_cloud_processing: server.cloud_model && cloudConsent }),
     })
     setSession(created)
     onSessionChange?.(created.id)
@@ -191,7 +194,11 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
         <label>Target length<select value={duration} onChange={event => setDuration(Number(event.target.value))}><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={1800}>30 minutes</option></select></label>
         <label>Resume context<select value={resumeId} onChange={event => setResumeId(event.target.value)}><option value="">None — general questions</option>{resumes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         <label>Job description<select value={jobId} onChange={event => setJobId(event.target.value)}><option value="">None</option>{jobs.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-        <button type="button" onClick={create} disabled={busy || role.trim().length < 2}>Start interview</button>
+        {server.cloud_model && <label className="consent">
+          <input type="checkbox" checked={cloudConsent} onChange={event => setCloudConsent(event.target.checked)} />
+          <span>I agree that my role, selected resume and job context, answers{server.speech_to_text === 'cloud' ? ' and voice recordings' : ''} are sent to Groq, a cloud AI service, to run this interview. They are not used to make hiring decisions.</span>
+        </label>}
+        <button type="button" onClick={create} disabled={busy || role.trim().length < 2 || (server.cloud_model && !cloudConsent)}>Start interview</button>
       </div>
       <div className="empty-card form"><h2>Recent sessions</h2>{history.length === 0 ? <p>No interviews yet.</p> : history.map(item => <button type="button" className="history-item" key={item.id} onClick={() => select(item.id)} disabled={busy}>{item.role} · {item.mode} · {item.status}</button>)}</div>
     </div>}
@@ -203,9 +210,9 @@ export default function PracticePanel({ token, targetRole, initialSessionId, onS
         <summary>Transcript so far ({session.turns.filter(turn => turn.answer !== null).length} answered)</summary>
         <ol>{session.turns.filter(turn => turn.answer !== null).map(turn => <li key={turn.id}><p className="transcript-q">{turn.question}</p><p className="transcript-a">{turn.answer}</p></li>)}</ol>
       </details>}
-      {current && <div className="question-card"><span className="eyebrow">Current question</span><p>{current.question}</p><QuestionAudioPlayer key={current.id} sessionId={session.id} questionId={current.id} question={current.question} token={token} disabled={busy || !online} onPlayingChange={setPlaying} /></div>}
+      {current && <div className="question-card"><span className="eyebrow">Current question</span><p>{current.question}</p><QuestionAudioPlayer key={current.id} sessionId={session.id} questionId={current.id} question={current.question} token={token} disabled={busy || !online} onPlayingChange={setPlaying} serverVoice={server.server_voice} /></div>}
       {canAnswer && <>
-        <VoiceRecorder sessionId={session.id} token={token} disabled={busy || playing || !online} onTranscript={onTranscript} onError={setMessage} />
+        {server.speech_to_text !== 'off' && <VoiceRecorder sessionId={session.id} token={token} disabled={busy || playing || !online} onTranscript={onTranscript} onError={setMessage} cloud={server.speech_to_text === 'cloud'} />}
         <label>Your answer or corrected transcript<textarea value={answer} onChange={event => setAnswer(event.target.value)} placeholder="Type your answer, or record and correct the transcript here." /></label>
         <button type="button" onClick={submit} disabled={busy || !online || !answer.trim()}>Submit answer</button>
       </>}

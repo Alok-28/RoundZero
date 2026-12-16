@@ -47,6 +47,7 @@ class InterviewView(BaseModel):
     created_at: datetime
     started_at: datetime | None
     ended_at: datetime | None
+    allow_cloud_processing: bool = False
     turns: list[TurnView]
 
 
