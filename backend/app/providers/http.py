@@ -6,6 +6,19 @@ import httpx
 from app.providers.base import ProviderError, ProviderUnavailable
 
 
+def provider_error_detail(response: httpx.Response) -> str:
+    """The provider's own short error text (e.g. 'model ... does not exist'), never request content."""
+    try:
+        body = response.json()
+    except ValueError:
+        return ""
+    error = body.get("error") if isinstance(body, dict) else None
+    message = error.get("message") if isinstance(error, dict) else error if isinstance(error, str) else None
+    code = error.get("code") if isinstance(error, dict) else None
+    text = " ".join(str(part) for part in (code, message) if part)
+    return f": {text[:200]}" if text else ""
+
+
 def post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: float) -> dict[str, Any]:
     deadline = time.monotonic() + timeout
     for attempt in range(3):
@@ -24,7 +37,7 @@ def post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeou
                 if attempt == 2:
                     raise ProviderUnavailable("Model service is busy or unavailable")
             elif response.is_error:
-                raise ProviderError(f"Model provider rejected the request ({response.status_code})")
+                raise ProviderError(f"Model provider rejected the request ({response.status_code}){provider_error_detail(response)}")
             else:
                 try:
                     data = response.json()

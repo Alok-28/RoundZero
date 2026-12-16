@@ -13,7 +13,7 @@ from app.providers.base import (
 )
 from app.providers.groq import GroqProvider
 from app.providers.ollama import OllamaProvider
-from app.schemas.question import Question, QuestionRequest
+from app.schemas.question import Question, QuestionDraft, QuestionRequest
 
 logger = logging.getLogger("roundzero.questions")
 
@@ -69,13 +69,11 @@ class QuestionGenerator:
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         raise ProviderError("Question generation timed out")
-                    generation: Generation = provider.generate(messages, Question, remaining)
-                    question = Question.model_validate(generation.data.model_dump())
+                    generation: Generation = provider.generate(messages, QuestionDraft, remaining)
+                    draft = QuestionDraft.model_validate(generation.data.model_dump())
+                    question = draft.to_question(request.difficulty)
                     if question.question_text in request.previous_questions:
                         raise ProviderOutputError("Model repeated a previous question")
-                    if question.difficulty != request.difficulty:
-                        # The workflow, not the model, decides difficulty; keep the requested label.
-                        question = question.model_copy(update={"difficulty": request.difficulty})
                     return QuestionResult(
                         question,
                         generation.model,
@@ -109,4 +107,9 @@ def build_question_generator(settings: Settings, allow_cloud: bool) -> QuestionG
 
 
 def generate_question(request: QuestionRequest, settings: Settings) -> QuestionResult:
-    return build_question_generator(settings, request.allow_cloud_processing).generate(request)
+    try:
+        generator = build_question_generator(settings, request.allow_cloud_processing)
+    except ProviderError as exc:
+        logger.warning("Question provider is not usable: %s", exc)
+        raise
+    return generator.generate(request)

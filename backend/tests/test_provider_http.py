@@ -30,3 +30,16 @@ def test_invalid_credentials_do_not_retry(monkeypatch) -> None:
     with pytest.raises(ProviderError, match="credentials"):
         post_json("http://localhost/test", {}, {}, 2)
     assert called == 1
+
+
+def test_provider_rejection_includes_the_providers_reason(monkeypatch) -> None:
+    import httpx
+    import pytest
+
+    from app.providers.base import ProviderError
+    from app.providers.http import post_json
+
+    body = {"error": {"message": "The model `x` does not exist or you do not have access to it.", "code": "model_not_found"}}
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(404, json=body))
+    with pytest.raises(ProviderError, match="model_not_found The model `x` does not exist"):
+        post_json("https://example.test", {}, {}, 5)

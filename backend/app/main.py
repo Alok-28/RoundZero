@@ -19,6 +19,11 @@ from app.core.config import get_settings
 # App warnings (for example why a model answer was rejected) go to stdout for the host's logs.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 settings = get_settings()
+logging.getLogger("roundzero").info(
+    "Starting: llm=%s model=%s groq_key_set=%s stt=%s tts=%s retrieval=%s",
+    settings.llm_provider, settings.groq_model if settings.llm_provider == "groq" else settings.ollama_model,
+    bool(settings.groq_api_key), settings.stt_backend, settings.tts_backend, settings.retrieval_backend,
+)
 app = FastAPI(title="RoundZero API", version="0.1.0")
 
 

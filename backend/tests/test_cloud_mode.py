@@ -177,9 +177,22 @@ def test_rejected_output_is_logged_without_content(cloud, monkeypatch, caplog) -
     from app.services.questions import generate_question
 
     secret = "Asha's confidential project at Acme"
-    monkeypatch.setattr("app.providers.groq.post_json", lambda *a, **k: {"choices": [{"message": {"content": '{"question_text": "' + secret + '"}'}}]})
+    monkeypatch.setattr("app.providers.groq.post_json", lambda *a, **k: {"choices": [{"message": {"content": '{"topic": "' + secret + '"}'}}]})
     with pytest.raises(ProviderError):
         generate_question(QuestionRequest(role="AI engineer", mode="technical", difficulty="medium", allow_cloud_processing=True), get_settings())
     assert "Question output rejected" in caplog.text
-    assert "topic: missing" in caplog.text
+    assert "question_text: missing" in caplog.text
     assert secret not in caplog.text
+
+
+def test_lenient_draft_normalises_model_quirks() -> None:
+    from app.schemas.question import QuestionDraft
+
+    draft = QuestionDraft.model_validate({"question_text": "  Walk me through how you would evaluate a RAG pipeline.  ",
+                                          "difficulty": "Intermediate", "expected_concepts": "retrieval recall; groundedness, latency",
+                                          "unexpected": True})
+    question = draft.to_question("hard")
+    assert question.difficulty == "hard"
+    assert question.topic == "General"
+    assert question.expected_concepts == ["retrieval recall", "groundedness", "latency"]
+    assert question.question_text.startswith("Walk me through")
