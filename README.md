@@ -39,14 +39,14 @@ Checked on 15 December 2026. "Verified" means a check was actually run; see the 
 
 | Requirement | Status |
 |---|---|
-| Fresh setup with free/local dependencies; migrations and seed succeed | **Partly verified.** Migrations apply, roll back and re-apply on a fresh pgvector database, and knowledge ingestion works. Docker images have not been built yet: Docker did not start on the development PC, and the CI job will be the first build. |
+| Fresh setup with free/local dependencies; migrations and seed succeed | **Verified.** Migrations apply, roll back and re-apply on a fresh pgvector database, knowledge ingestion works, and both Docker images build in CI. Running the full stack with `docker compose up` on the development PC is still untested. |
 | Sign in, upload resume, personalised interview by voice or text, finish, grounded report, history | **Verified in parts.** The Playwright journey covers the text path end to end with mocked sign-in and models. The Day 7 opt-in test covered real local voice and question generation. A real Supabase browser sign-in with the microphone has not been tested together. |
 | Users cannot read each other's data; invalid files, duplicate turns, busy/quota errors and interrupted sessions handled | **Verified** by backend integration tests and the browser journey. |
 | Unit, integration and Playwright tests; about 80% backend coverage | **Verified:** 36 backend tests (79% coverage), 15 frontend tests, 1 browser journey. |
-| CI: lint, type checks, tests and build without paid credentials | **Configured and each step run locally.** It has not run on GitHub yet, because this folder is not a Git repository. |
+| CI: lint, type checks, tests and build without paid credentials | **Verified on GitHub Actions** (16 Dec 2026): backend, frontend, browser journey and Docker image builds all passed. |
 | README: architecture, setup, env, models, limitations, privacy, demo, measured benchmarks | **Mostly done.** No demo video yet (see [demo script](docs/demo-script.md)). Benchmarks were measured in a sandbox; the real Ollama run on the development PC is pending. |
 
-To finish: run `python scripts/benchmark/inference_latency.py --runs 5 --label local` from `backend/` on the development PC, record the demo, then push to GitHub to run CI.
+To finish: run `python scripts/benchmark/inference_latency.py --runs 5 --label local` from `backend/` on the development PC and record the demo.
 
 ## Development notes
 
