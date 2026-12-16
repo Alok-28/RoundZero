@@ -1,16 +1,71 @@
 # DryRun
 
-> A free, local-first AI interview coach. Formerly "RoundZero AI"; internal names such as database and package names keep the old identifier.
+**Do a dry run of your next interview.** DryRun is a free, open-source AI mock interviewer. It reads your resume, asks questions out loud, pushes back on vague answers, runs LeetCode-style coding rounds in the browser, and shows you exactly what to fix, with evidence from your own answers.
 
-Local-first AI interview coaching. Practise resume-aware technical, HR and resume interviews by voice or text, get rubric-based feedback grounded in curated sources, and track progress across sessions. Questions, transcription and voice run on your own computer by default; no paid service is needed. Scores are coaching estimates, not hiring decisions.
+**Live demo:** [round-zero-gamma.vercel.app](https://round-zero-gamma.vercel.app/) (free hosting: the first request after a quiet period can take about a minute while the backend wakes up).
 
-| Landing page | Dashboard |
+![DryRun landing page](docs/screenshots/landing-light.png)
+
+> Formerly "RoundZero AI". Internal identifiers such as database and package names keep the old name so existing data keeps working.
+
+## Overview
+
+DryRun is a rehearsal room for interviews. You pick a round, answer the way you would in the real thing, and get a coaching report that scores each answer against a written rubric and points back to what you actually said. It runs on your own computer with free local models by default, and can also run in a free cloud setup.
+
+### Round types
+
+| Round | What happens |
 |---|---|
-| ![Landing page](docs/screenshots/landing-light.png) | ![Dashboard with score, skill and practice charts](docs/screenshots/dashboard-light.png) |
-| **Interview room (dark theme)** | **Dashboard (dark theme)** |
-| ![Interview room with transcript and voice controls](docs/screenshots/practice-room-dark.png) | ![Dashboard in dark theme](docs/screenshots/dashboard-dark.png) |
+| **Technical** | Questions on your stack (Python, SQL, data structures, ML and more). Vague answers get a probing follow-up; strong ones get a harder question. |
+| **HR / behavioural** | Situation, task, action, result questions, scored on structure and specificity. |
+| **Resume deep-dive** | Questions built from your own projects and the job description you paste. |
+| **Coding (DSA)** | 1–2 problems in Python or JavaScript in a browser code editor: explain your approach, run examples, submit against hidden tests, use hints if stuck, then answer a complexity follow-up. Problems are picked from your role, resume and weakest topics. |
 
-Screenshots use sample data.
+### How a session works
+
+1. **Add context:** upload a resume PDF and paste a job description (optional), and review what was extracted.
+2. **Pick a round:** type, difficulty (or adaptive) and length (5, 15 or 30 minutes).
+3. **Answer:** speak with push-to-talk and correct the transcript, type, or write code in the editor.
+4. **Read the debrief:** per-answer rubric scores, quotes from your answer as evidence, missing concepts, a stronger answer, sources, and a PDF export. Scores feed skill trends and a study plan on the dashboard.
+
+### Highlights
+
+- **Free and private by default:** Ollama, Faster-Whisper and Kokoro run locally; cloud processing (Groq) is opt-in per interview.
+- **Evidence, not vibes:** every score must quote the answer; when evidence is thin the report says so instead of guessing.
+- **Coding round without a server sandbox:** Python runs on Pyodide (WebAssembly) and JavaScript in a Web Worker, so untrusted code never runs on the server. A bank of 36 original problems, each verified against a reference solution.
+- **Progress that sticks:** skill history, recurring gaps across sessions and a short study plan.
+- **Accessible:** keyboard-friendly, light and dark themes, axe-core WCAG 2.1 AA checks in the test suite.
+
+### Screenshots
+
+| Dashboard | Interview room |
+|---|---|
+| ![Dashboard with score trend, skills and practice charts](docs/screenshots/dashboard-light.png) | ![Voice interview room with interviewer, current question and transcript](docs/screenshots/interview-room-light.png) |
+| **Coding round** | **Coding report** |
+| ![Coding round with problem, editor, test results and complexity follow-up](docs/screenshots/coding-round-light.png) | ![Coding report with rubric scores, tests passed and submitted code](docs/screenshots/coding-report-light.png) |
+| **Coding round (dark theme)** | **Interview room (dark theme)** |
+| ![Coding round in dark theme](docs/screenshots/coding-round-dark.png) | ![Interview room in dark theme](docs/screenshots/interview-room-dark.png) |
+| **Landing page (dark theme)** | **Dashboard (dark theme)** |
+| ![Landing page in dark theme](docs/screenshots/landing-dark.png) | ![Dashboard in dark theme](docs/screenshots/dashboard-dark.png) |
+
+<p align="center">
+  <img src="docs/screenshots/landing-mobile.png" alt="Landing page on a phone" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/coding-round-mobile.png" alt="Coding round on a phone" width="260">
+</p>
+
+Screenshots use sample data. The coding round shows a deliberate bug failing one test.
+
+### Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, React Router, Recharts, CodeMirror 6, Pyodide, React Bits components, Geist and Instrument Serif fonts |
+| Backend | FastAPI, SQLAlchemy 2, Alembic, LangGraph, Pydantic |
+| Data | PostgreSQL 16 with pgvector (Supabase in the cloud), sentence-transformers retrieval over curated sources |
+| AI | Ollama (`qwen2.5:3b`) locally or Groq (`openai/gpt-oss-20b`) in the cloud; Faster-Whisper or Groq Whisper for speech; Kokoro or browser voice for speech output |
+| Quality | Pytest, Vitest, Playwright, axe-core, Ruff, mypy, GitHub Actions |
+| Hosting (free) | Vercel (frontend), Render (backend), Supabase (database and auth) |
 
 ## Quick start
 
@@ -38,14 +93,14 @@ Further reading: [architecture](docs/architecture/overview.md), [API](docs/api/i
 
 ## Project status (definition of done, spec section 14)
 
-Checked on 15 December 2026. "Verified" means a check was actually run; see the [verification log](docs/verification-log.md).
+Checked on 16 December 2026. "Verified" means a check was actually run; see the [verification log](docs/verification-log.md).
 
 | Requirement | Status |
 |---|---|
 | Fresh setup with free/local dependencies; migrations and seed succeed | **Verified.** Migrations apply, roll back and re-apply on a fresh pgvector database, knowledge ingestion works, and both Docker images build in CI. Running the full stack with `docker compose up` on the development PC is still untested. |
 | Sign in, upload resume, personalised interview by voice or text, finish, grounded report, history | **Verified in parts.** The Playwright journey covers the text path end to end with mocked sign-in and models. The Day 7 opt-in test covered real local voice and question generation. A real Supabase browser sign-in with the microphone has not been tested together. |
 | Users cannot read each other's data; invalid files, duplicate turns, busy/quota errors and interrupted sessions handled | **Verified** by backend integration tests and the browser journey. |
-| Unit, integration and Playwright tests; about 80% backend coverage | **Verified:** 36 backend tests (79% coverage), 15 frontend tests, 1 browser journey. |
+| Unit, integration and Playwright tests; about 80% backend coverage | **Verified:** 95 backend tests (83% coverage), 42 frontend tests, 2 browser journeys (interview and coding round). |
 | CI: lint, type checks, tests and build without paid credentials | **Verified on GitHub Actions** (16 Dec 2026): backend, frontend, browser journey and Docker image builds all passed. |
 | README: architecture, setup, env, models, limitations, privacy, demo, measured benchmarks | **Mostly done.** No demo video yet (see [demo script](docs/demo-script.md)). Benchmarks were measured in a sandbox; the real Ollama run on the development PC is pending. |
 
