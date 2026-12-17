@@ -1,0 +1,21 @@
+name: Practice feedback
+description: Share what helped or got in the way during a practice session.
+body:
+  - type: markdown
+    attributes:
+      value: "Issues may be public. Use fictional examples. Omit personal details, resumes, answers, recordings, logs, credentials and security vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "Which round and input method did you try?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Where did you get stuck or what helped you finish?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What would make your next practice session more useful?"
+    validations:
+      required: true

@@ -1,0 +1,21 @@
+name: Contributor task
+description: Propose a focused improvement with a way to verify it.
+body:
+  - type: markdown
+    attributes:
+      value: "Issues may be public. Use fictional examples. Omit personal details, resumes, answers, recordings, logs, credentials and security vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "What problem should we solve?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Which files or components are involved?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "How can a contributor verify the change?"
+    validations:
+      required: true

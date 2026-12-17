@@ -2,12 +2,38 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.auth import current_user_id
 from app.main import app
 from app.schemas.interview import InterviewView, TurnView
 from app.voice.stt import Transcript
+
+
+@pytest.mark.parametrize(
+    ("mime", "headers", "status"),
+    [
+        ("text/plain", {}, 415),
+        ("audio/wav", {"Content-Length": "invalid"}, 422),
+        ("audio/wav", {"Content-Length": str(11 * 1024 * 1024)}, 413),
+    ],
+)
+def test_invalid_upload_rejected_before_session_lookup(
+    monkeypatch: pytest.MonkeyPatch, mime: str, headers: dict[str, str], status: int,
+) -> None:
+    def unexpected_lookup(*args: object) -> None:
+        pytest.fail("Invalid upload reached session lookup")
+
+    monkeypatch.setitem(app.dependency_overrides, current_user_id, lambda: uuid4())
+    monkeypatch.setattr("app.api.voice.get_interview", unexpected_lookup)
+    response = TestClient(app).post(
+        f"/api/v1/interviews/{uuid4()}/audio/transcribe",
+        data={"consent": "true"},
+        files={"file": ("sample.wav", b"synthetic", mime)},
+        headers=headers,
+    )
+    assert response.status_code == status
 
 
 def test_transcription_requires_consent_and_returns_editable_text(monkeypatch) -> None:

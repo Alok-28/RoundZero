@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible problem using fictional data.
+body:
+  - type: markdown
+    attributes:
+      value: "Issues may be public. Use fictional examples. Omit personal details, resumes, answers, recordings, logs, credentials and security vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "Which version, browser and operating system did you use?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "How can we reproduce the problem?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What did you expect and what happened instead?"
+    validations:
+      required: true

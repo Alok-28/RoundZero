@@ -1,5 +1,9 @@
 # DryRun
 
+[Contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Architecture](docs/architecture/overview.md) · [Roadmap and feedback](ROADMAP.md) · [Release plan](docs/releases.md) · [MIT license](LICENSE)
+
+The MIT license covers original DryRun code and documentation. Third-party dependencies, models and source materials retain their own terms.
+
 **Do a dry run of your next interview.** DryRun is a free, open-source AI mock interviewer. It reads your resume, asks questions out loud, pushes back on vague answers, runs LeetCode-style coding rounds in the browser, and shows you exactly what to fix, with evidence from your own answers.
 
 **Live demo:** [round-zero-gamma.vercel.app](https://round-zero-gamma.vercel.app/) (free hosting: the first request after a quiet period can take about a minute while the backend wakes up).

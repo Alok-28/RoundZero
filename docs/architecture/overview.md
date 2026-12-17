@@ -1,5 +1,15 @@
 # Architecture overview
 
+## Tracing a voice answer
+
+Follow `backend/app/api/voice.py` from the transcription endpoint. After authentication, the handler checks recording consent, declared size and media type before loading the owned interview. Cloud speech requires separate session consent. An active unanswered question and an available speech slot are required before decoding.
+
+The handler checks actual bytes as well as the declared length. A busy slot returns HTTP 503 with Retry-After. The client can offer typing while speech is unavailable. Transcription returns editable text with the question ID and session version. Submitting the answer is a separate operation.
+
+See [upload tests](../../backend/tests/test_voice_api.py) and [capacity tests](../../backend/tests/test_backpressure.py).
+
+## System layout
+
 DryRun (formerly RoundZero) is a modular monolith: one React app, one FastAPI process, one PostgreSQL database, and local model runtimes. The database is the source of truth; the API keeps no interview state in memory. Candidate code in coding rounds runs only in the browser.
 
 ![Coding round: problem, editor, test results and complexity follow-up](../screenshots/coding-round-light.png)
