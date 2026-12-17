@@ -1,6 +1,6 @@
 # DryRun
 
-[Contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Architecture](docs/architecture/overview.md) · [Roadmap and feedback](ROADMAP.md) · [Release plan](docs/releases.md) · [MIT license](LICENSE)
+[Contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Architecture](docs/architecture/overview.md) · [Roadmap and feedback](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Release plan](docs/releases.md) · [MIT license](LICENSE)
 
 The MIT license covers original DryRun code and documentation. Third-party dependencies, models and source materials retain their own terms.
 
